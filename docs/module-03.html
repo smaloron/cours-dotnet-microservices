@@ -1,0 +1,583 @@
+<!DOCTYPE html SYSTEM "about:legacy-compat">
+<html lang="en-US" data-preset="contrast" data-primary-color="#307FFF"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"><meta charset="UTF-8"><meta name="robots" content="noindex"><meta name="built-on" content="2026-02-13T07:50:15.69028"><title>Clean Architecture | dotNET microservices</title><script type="application/json" id="virtual-toc-data">[{"id":"objectifs-du-module","level":0,"title":"Objectifs du module","anchor":"#objectifs-du-module"},{"id":"1-d-finition-de-la-couche-domaine","level":0,"title":"1. Définition de la Couche Domaine","anchor":"#1-d-finition-de-la-couche-domaine"},{"id":"2-la-couche-application-les-cas-d-utilisation","level":0,"title":"2. La Couche Application : Les Cas d\u0027Utilisation","anchor":"#2-la-couche-application-les-cas-d-utilisation"},{"id":"3-la-couche-infrastructure-les-d-tails-techniques","level":0,"title":"3. La Couche Infrastructure : Les Détails Techniques","anchor":"#3-la-couche-infrastructure-les-d-tails-techniques"},{"id":"4-la-couche-api-le-point-d-entr-e","level":0,"title":"4. La Couche API : Le Point d\u0027Entrée","anchor":"#4-la-couche-api-le-point-d-entr-e"},{"id":"tp-final-syst-me-de-gestion-de-stock-warehouse-service","level":0,"title":"TP Final : Système de Gestion de Stock (Warehouse Service)","anchor":"#tp-final-syst-me-de-gestion-de-stock-warehouse-service"},{"id":"conclusion-et-bilan-du-module-clean-architecture","level":0,"title":"Conclusion et bilan du module Clean Architecture","anchor":"#conclusion-et-bilan-du-module-clean-architecture"}]</script><script type="application/json" id="topic-shortcuts"></script><link href="https://resources.jetbrains.com/writerside/apidoc/6.25.3-b857/app.css" rel="stylesheet"><meta name="msapplication-TileColor" content="#000000"><link rel="apple-touch-icon" sizes="180x180" href="https://jetbrains.com/apple-touch-icon.png"><link rel="icon" type="image/png" sizes="32x32" href="https://jetbrains.com/favicon-32x32.png"><link rel="icon" type="image/png" sizes="16x16" href="https://jetbrains.com/favicon-16x16.png"><meta name="msapplication-TileImage" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-144x144.png"><meta name="msapplication-square70x70logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-70x70.png"><meta name="msapplication-square150x150logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-150x150.png"><meta name="msapplication-wide310x150logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-310x150.png"><meta name="msapplication-square310x310logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-310x310.png"><meta name="image" content=""><!-- Open Graph --><meta property="og:title" content="Clean Architecture | dotNET microservices"><meta property="og:description" content=""><meta property="og:image" content=""><meta property="og:site_name" content="dotNET microservices Help"><meta property="og:type" content="website"><meta property="og:locale" content="en_US"><meta property="og:url" content="writerside-documentation/module-03.html"><!-- End Open Graph --><!-- Twitter Card --><meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content=""><meta name="twitter:title" content="Clean Architecture | dotNET microservices"><meta name="twitter:description" content=""><meta name="twitter:creator" content=""><meta name="twitter:image:src" content=""><!-- End Twitter Card --><!-- Schema.org WebPage --><script type="application/ld+json">{
+    "@context": "http://schema.org",
+    "@type": "WebPage",
+    "@id": "writerside-documentation/module-03.html#webpage",
+    "url": "writerside-documentation/module-03.html",
+    "name": "Clean Architecture | dotNET microservices",
+    "description": "",
+    "image": "",
+    "inLanguage":"en-US"
+}</script><!-- End Schema.org --><!-- Schema.org WebSite --><script type="application/ld+json">{
+    "@type": "WebSite",
+    "@id": "writerside-documentation/#website",
+    "url": "writerside-documentation/",
+    "name": "dotNET microservices Help"
+}</script><!-- End Schema.org --></head><body data-id="module-03" data-main-title="Clean Architecture" data-article-props="{&quot;seeAlsoStyle&quot;:&quot;links&quot;}" data-template="article" data-breadcrumbs=""><div class="wrapper"><main class="panel _main"><header class="panel__header"><div class="container"><h3>dotNET microservices  Help</h3><div class="panel-trigger"></div></div></header><section class="panel__content"><div class="container"><article class="article" data-shortcut-switcher="inactive"><h1 data-toc="module-03" id="module-03.md">Clean Architecture</h1><p id="-f7lyy6_3">Dans le monde du d&eacute;veloppement logiciel, nous sommes souvent confront&eacute;s &agrave; un d&eacute;fi majeur : la gestion de la complexit&eacute; sur le long terme. Au d&eacute;but d'un projet, tout semble simple et rapide. Cependant, &agrave; mesure que les fonctionnalit&eacute;s s'ajoutent, le code devient souvent une &quot;grande boule de boue&quot; (Big Ball of Mud) o&ugrave; une modification dans la base de donn&eacute;es peut casser l'affichage de l'utilisateur, ou bien o&ugrave; le changement d'une r&egrave;gle m&eacute;tier n&eacute;cessite de modifier des contr&ocirc;leurs API et des scripts SQL.</p><p id="-f7lyy6_4">Avez-vous d&eacute;j&agrave; ressenti cette frustration de ne plus oser modifier une ligne de code par peur de d&eacute;clencher une r&eacute;action en cha&icirc;ne impr&eacute;vue ?</p><p id="-f7lyy6_5">Le concept de Clean Architecture, popularis&eacute; par Robert C. Martin (connu sous le nom de Uncle Bob) en 2012, apporte une r&eacute;ponse structur&eacute;e &agrave; ce probl&egrave;me. Elle s'inspire de concepts plus anciens comme l'Architecture Hexagonale (Alistair Cockburn) et l'Architecture en Oignon (Jeffrey Palermo). Son principe fondamental est simple, mais puissant : s&eacute;parer la logique m&eacute;tier des d&eacute;tails techniques.</p><p id="-f7lyy6_6">L'int&eacute;r&ecirc;t majeur de cette approche est de rendre votre application :</p><ol class="list _decimal" id="-f7lyy6_7" type="1"><li class="list__item" id="-f7lyy6_18"><p id="-f7lyy6_22"><span class="control" id="-f7lyy6_23">Ind&eacute;pendante des frameworks</span>: Le c&oelig;ur de votre m&eacute;tier ne doit pas d&eacute;pendre d'une biblioth&egrave;que tierce ou d'un outil sp&eacute;cifique.</p></li><li class="list__item" id="-f7lyy6_19"><p id="-f7lyy6_24"><span class="control" id="-f7lyy6_25">Testable</span>: Vous pouvez valider vos r&egrave;gles m&eacute;tier sans avoir besoin d'une base de donn&eacute;es, d'un serveur web ou de n'importe quel &eacute;l&eacute;ment externe.</p></li><li class="list__item" id="-f7lyy6_20"><p id="-f7lyy6_26"><span class="control" id="-f7lyy6_27">Ind&eacute;pendante de l'interface utilisateur</span>: Vous pouvez passer d'une interface Web &agrave; une interface console ou mobile sans toucher &agrave; la logique interne.</p></li><li class="list__item" id="-f7lyy6_21"><p id="-f7lyy6_28"><span class="control" id="-f7lyy6_29">Ind&eacute;pendante de la base de donn&eacute;es</span>: Votre m&eacute;tier ne sait pas s'il est stock&eacute; dans PostgreSQL, SQL Server ou un simple fichier JSON.</p></li></ol><p id="-f7lyy6_8">Imaginez que vous concevez un moteur de voiture. La Clean Architecture consiste &agrave; faire en sorte que ce moteur puisse fonctionner aussi bien dans un ch&acirc;ssis de berline que dans un camion, et qu'il puisse &ecirc;tre test&eacute; sur un banc d'essai sans m&ecirc;me avoir besoin de roues ou d'un tableau de bord.</p><p id="-f7lyy6_9">Dans ce module, nous allons d&eacute;composer cette architecture en quatre couches distinctes et apprendre &agrave; les impl&eacute;menter en C# afin de produire un code robuste, &eacute;volutif et professionnel.</p><style>.theme-dark .plantuml > svg {filter: hue-rotate(180deg) invert(0.9);}div.plantuml {overflow-x: auto;}</style><div class="plantuml"><?xml version="1.0" encoding="us-ascii" standalone="no"?><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" contentStyleType="text/css" height="291px" preserveAspectRatio="none" style="width:382px;height:291px;background:#FFFFFF;" version="1.1" viewBox="0 0 382 291" width="382px" zoomAndPan="magnify"><defs/><g><rect fill="#F9F9F9" height="52.9766" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;" width="150" x="7" y="7"/><text fill="#000000" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacing" textLength="130" x="17" y="22.5352">Pr&#233;sentation (API)</text><rect fill="#E2E2E2" height="52.9766" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;" width="119" x="191.5" y="7"/><text fill="#000000" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacing" textLength="99" x="201.5" y="22.5352">Infrastructure</text><rect fill="#C0C0C0" height="52.9766" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;" width="102" x="115" y="119.98"/><text fill="#000000" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacing" textLength="82" x="125" y="135.5152">Application</text><rect fill="#808080" height="52.9766" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;" width="84" x="124" y="232.95"/><text fill="#000000" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacing" textLength="64" x="134" y="248.4852">Domaine</text><g id="elem_GMN9"><path d="M243,239.13 L243,255.44 L208.41,259.44 L243,263.44 L243,279.7511 A0,0 0 0 0 243,279.7511 L371,279.7511 A0,0 0 0 0 371,279.7511 L371,249.13 L361,239.13 L243,239.13 A0,0 0 0 0 243,239.13 " fill="#FAFAFA" style="stroke:#181818;stroke-width:0.5;"/><path d="M361,239.13 L361,249.13 L371,249.13 L361,239.13 " fill="#FAFAFA" style="stroke:#181818;stroke-width:0.5;"/><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="78" x="249" y="256.6984">C&#339;ur m&#233;tier</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="107" x="249" y="272.0089">Z&#233;ro d&#233;pendance</text></g><g id="elem_GMN12"><path d="M252.5,126.15 L252.5,142.47 L217.45,146.47 L252.5,150.47 L252.5,166.7711 A0,0 0 0 0 252.5,166.7711 L375.5,166.7711 A0,0 0 0 0 375.5,166.7711 L375.5,136.15 L365.5,126.15 L252.5,126.15 A0,0 0 0 0 252.5,126.15 " fill="#FAFAFA" style="stroke:#181818;stroke-width:0.5;"/><path d="M365.5,126.15 L365.5,136.15 L375.5,136.15 L365.5,126.15 " fill="#FAFAFA" style="stroke:#181818;stroke-width:0.5;"/><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="102" x="258.5" y="143.7184">Cas d'utilisation</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="86" x="258.5" y="159.0289">Orchestration</text></g><!--link Pr?sentation (API) to Application--><g id="link_Pr&#233;sentation (API)_Application"><path codeLine="19" d="M101.48,60.23 C114.96,78.03 129.199,96.8458 142.709,114.6958 " fill="none" id="Pr&#233;sentation (API)-to-Application" style="stroke:#181818;stroke-width:1.0;"/><polygon fill="#181818" points="146.33,119.48,144.088,109.8897,143.3125,115.4932,137.7091,114.7177,146.33,119.48" style="stroke:#181818;stroke-width:1.0;"/></g><!--link Infrastructure to Application--><g id="link_Infrastructure_Application"><path codeLine="20" d="M231.29,60.23 C217.65,78.03 203.2297,96.8677 189.5497,114.7177 " fill="none" id="Infrastructure-to-Application" style="stroke:#181818;stroke-width:1.0;"/><polygon fill="#181818" points="185.9,119.48,194.5495,114.7697,188.9415,115.5114,188.1998,109.9034,185.9,119.48" style="stroke:#181818;stroke-width:1.0;"/></g><!--link Application to Domaine--><g id="link_Application_Domaine"><path codeLine="21" d="M166,173.2 C166,191 166,208.6 166,226.46 " fill="none" id="Application-to-Domaine" style="stroke:#181818;stroke-width:1.0;"/><polygon fill="#181818" points="166,232.46,170,223.46,166,227.46,162,223.46,166,232.46" style="stroke:#181818;stroke-width:1.0;"/></g><!--SRC=[RL0nQiD04Epl5OjJ92aC9bNI18oTWAiOqgLRJYlfiBGdzbQO4FAAl4Bl4FbNxcJ7IBQPujYTsPdXmivnWu8rbCZPNfmgCUHO1JBXnDMUlIt5rmGgxPXfqEwme7Vzh0Y4h28NrLWGIipytd5nD3N72vXjfUy2iQ8wpt2tt6xkPt3p-fG0N-Px9DrmBXXYjDLMAAfU7XBELCkcgPmTxA9ajKWuawnzZOwJm-CYuK1VhpAVFqyzpKMFAv99YO7_ppI6lSPFSaMfuFCH0R3w_Ma5whvJHnBdZxuJ3rdVDSGPiYKJNqZt5owJ-EY40RBRLbtbmh2CkpUn9SNQX_daz0S0]--></g></svg></div><section class="chapter"><h2 id="objectifs-du-module" data-toc="objectifs-du-module">Objectifs du module</h2><p id="-f7lyy6_30">Au terme de ce module, vous serez capable de :</p><ul class="list _bullet" id="-f7lyy6_31"><li class="list__item" id="-f7lyy6_32"><p id="-f7lyy6_38">Structurer une solution .NET en suivant les principes de s&eacute;paration des couches de la Clean Architecture.</p></li><li class="list__item" id="-f7lyy6_33"><p id="-f7lyy6_39">Concevoir un Domaine riche en utilisant des Entit&eacute;s et des `Value Objects (Objets de Valeur) immuables.</p></li><li class="list__item" id="-f7lyy6_34"><p id="-f7lyy6_40">Impl&eacute;menter des Cas d'Utilisation (Use Cases) isol&eacute;s au sein de la couche Application.</p></li><li class="list__item" id="-f7lyy6_35"><p id="-f7lyy6_41">Configurer la persistance des donn&eacute;es avec Entity Framework Core dans la couche Infrastructure en respectant l'inversion de d&eacute;pendance.</p></li><li class="list__item" id="-f7lyy6_36"><p id="-f7lyy6_42">Exposer des fonctionnalit&eacute;s m&eacute;tier via des points d'entr&eacute;e API minimalistes et s&eacute;curis&eacute;s.</p></li><li class="list__item" id="-f7lyy6_37"><p id="-f7lyy6_43">Mettre en place une gestion globale des erreurs et une validation automatique des donn&eacute;es entrantes.</p></li></ul></section><section class="chapter"><h2 id="1-d-finition-de-la-couche-domaine" data-toc="1-d-finition-de-la-couche-domaine">1. D&eacute;finition de la Couche Domaine</h2><p id="-f7lyy6_44">Cette premi&egrave;re partie se concentre sur le c&oelig;ur de votre syst&egrave;me : le Domaine. Imaginez que vous construisez un jeu de soci&eacute;t&eacute; complexe. Avant de d&eacute;cider si la bo&icirc;te sera en carton ou en plastique (Infrastructure), ou comment les joueurs vont interagir avec le plateau (Interface), vous devez d&eacute;finir les r&egrave;gles immuables : comment on gagne, ce qu'un joueur a le droit de faire, et ce qu'est un pion. C'est pr&eacute;cis&eacute;ment le r&ocirc;le de la couche Domaine.</p><p id="-f7lyy6_45">L'utilit&eacute; fondamentale de cette couche est de prot&eacute;ger votre logique m&eacute;tier contre les changements technologiques. Si vous d&eacute;cidez de changer de base de donn&eacute;es, vos r&egrave;gles m&eacute;tier ne doivent pas bouger d'un iota.</p><p id="-f7lyy6_46">Dans cette section, nous allons explorer les briques de base qui constituent un mod&egrave;le de domaine riche et robuste.</p><section class="chapter"><h3 id="notion-1.1" data-toc="notion-1.1">1.1 Les Entit&eacute;s et l'Identit&eacute;</h3><p id="-f7lyy6_54">Avez-vous d&eacute;j&agrave; remarqu&eacute; que deux personnes peuvent porter exactement le m&ecirc;me nom et le m&ecirc;me pr&eacute;nom, tout en &eacute;tant deux individus distincts ? Ce qui les diff&eacute;rencie, c'est leur identit&eacute; (comme un num&eacute;ro de s&eacute;curit&eacute; sociale).</p><p id="-f7lyy6_55">Comment repr&eacute;senter un objet qui a un cycle de vie et que l'on doit suivre dans le temps ? C'est le r&ocirc;le de l'Entit&eacute;. Une <span class="control" id="-f7lyy6_61">Entity</span> est un objet d&eacute;fini non pas par ses attributs, mais par un identifiant unique et continu.</p><style>.theme-dark .plantuml > svg {filter: hue-rotate(180deg) invert(0.9);}div.plantuml {overflow-x: auto;}</style><div class="plantuml"><?xml version="1.0" encoding="us-ascii" standalone="no"?><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" contentStyleType="text/css" height="151px" preserveAspectRatio="none" style="width:465px;height:151px;background:#FFFFFF;" version="1.1" viewBox="0 0 465 151" width="465px" zoomAndPan="magnify"><defs/><g><!--class Member--><g id="elem_Member"><rect codeLine="6" fill="#F1F1F1" height="130.4414" id="Member" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;" width="444" x="7" y="7"/><ellipse cx="196.75" cy="23" fill="#C2C2C2" rx="11" ry="11" style="stroke:#181818;stroke-width:1.0;"/><path d="M199.7231,28.6431 Q199.1421,28.9419 198.5029,29.0913 Q197.8638,29.2407 197.1582,29.2407 Q194.6514,29.2407 193.3315,27.5889 Q192.0117,25.937 192.0117,22.8159 Q192.0117,19.6865 193.3315,18.0347 Q194.6514,16.3828 197.1582,16.3828 Q197.8638,16.3828 198.5112,16.5322 Q199.1587,16.6816 199.7231,16.9805 L199.7231,19.7031 Q199.0923,19.1221 198.4988,18.8523 Q197.9053,18.5825 197.2744,18.5825 Q195.9297,18.5825 195.2449,19.6492 Q194.5601,20.7158 194.5601,22.8159 Q194.5601,24.9077 195.2449,25.9744 Q195.9297,27.041 197.2744,27.041 Q197.9053,27.041 198.4988,26.7712 Q199.0923,26.5015 199.7231,25.9204 Z " fill="#000000"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="56" x="217.25" y="28.291">Member</text><line style="stroke:#181818;stroke-width:0.5;" x1="8" x2="450" y1="39" y2="39"/><rect fill="none" height="6" style="stroke:#595959;stroke-width:1.0;" width="6" x="15" y="49.7441"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="56" x="27" y="56.5352">Guid _id</text><rect fill="none" height="6" style="stroke:#595959;stroke-width:1.0;" width="6" x="15" y="66.2324"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="117" x="27" y="73.0234">string _firstName</text><rect fill="none" height="6" style="stroke:#595959;stroke-width:1.0;" width="6" x="15" y="82.7207"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="114" x="27" y="89.5117">string _lastName</text><line style="stroke:#181818;stroke-width:0.5;" x1="8" x2="450" y1="96.4648" y2="96.4648"/><ellipse cx="18" cy="110.209" fill="#A6A6A6" rx="3" ry="3" style="stroke:#545454;stroke-width:1.0;"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="348" x="27" y="114">Member(Guid id, string firstName, string lastName)</text><ellipse cx="18" cy="126.6973" fill="#A6A6A6" rx="3" ry="3" style="stroke:#545454;stroke-width:1.0;"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="418" x="27" y="130.4883">void UpdateName(string newFirstName, string newLastName)</text></g><!--SRC=[POmn3i8m34Ntdi9Z4N0DM82DkJADIooQfB9JEY3kJehIWC2Rt__lwutzW88EB7ep2ST87ZhibIejcGi-j5Q28uWoVYTgqOI9_JKxLTkZAXp9NKZWKK6wBUn7Dj2moQz6cOscOz5uGaS_F4ryy3gFrUyHDfkbLkn25c-LnNj8ndam66d6TQvvcdP_ReA7eZzV]--></g></svg></div><div class="code-block" data-lang="csharp">
+public abstract class Entity
+{
+    // Identifiant unique universel
+    public Guid Id { get; protected set; }
+
+    protected Entity(Guid id)
+    {
+        Id = id;
+    }
+
+}
+
+public class Member : Entity
+{
+public string FirstName { get; private set; }
+public string LastName { get; private set; }
+
+    public Member(Guid id, string firstName, string lastName) 
+        : base(id)
+    {
+        // Validation basique dans le constructeur
+        if (string.IsNullOrWhiteSpace(firstName))
+            throw new ArgumentException(&quot;Le prénom est requis&quot;);
+
+        FirstName = firstName;
+        LastName = lastName;
+    }
+
+    // Une entité expose des méthodes métier, pas juste des setters
+    public void Rename(string newFirstName, string newLastName)
+    {
+        FirstName = newFirstName;
+        LastName = newLastName;
+    }
+
+}
+</div><dl id="-f7lyy6_58" data-style="title-top"><dt id="-f7lyy6_62" data-expandable="false">Encapsulation</dt><dd><p>Le fait de mettre les setters en 'private' emp&ecirc;che de modifier l'objet n'importe comment depuis l'ext&eacute;rieur. On force l'utilisation de m&eacute;thodes m&eacute;tier explicites.</p></dd><dt id="-f7lyy6_63" data-expandable="false">Guid</dt><dd><p>Globally Unique Identifier. Un identifiant de 128 bits quasi-certain d'&ecirc;tre unique au monde, id&eacute;al pour les syst&egrave;mes distribu&eacute;s.</p></dd></dl><section class="chapter"><h4 id="exercice-1-cr-ez-une-classe-product-qui-h-rite-de-entity-elle-doit-avoir-un-nom-et-une-quantit-en" data-toc="exercice-1-cr-ez-une-classe-product-qui-h-rite-de-entity-elle-doit-avoir-un-nom-et-une-quantit-en"><span class="control" id="-f7lyy6_66">Exercice 1 :</span> Cr&eacute;ez une classe <code class="code" id="-f7lyy6_67">Product</code> qui h&eacute;rite de <code class="code" id="-f7lyy6_68">Entity</code>. Elle doit avoir un nom et une quantit&eacute; en</h4><p id="-f7lyy6_65">stock. Emp&ecirc;chez la quantit&eacute; d'&ecirc;tre n&eacute;gative.</p></section><section class="chapter"><div class="collapse"><div class="collapse__title"><h4 id="correction-exercice-1" data-toc="correction-exercice-1"><span class="control" id="-f7lyy6_71">Correction exercice 1</span></h4></div><div class="collapse__content"><div class="code-block" data-lang="csharp">
+public class Product : Entity
+{
+    public string Name { get; private set; }
+    public int StockQuantity { get; private set; }
+
+    public Product(Guid id, string name, int initialStock) : base(id)
+    {
+        if (initialStock &lt; 0) throw new Exception(&quot;Stock invalide&quot;);
+        Name = name;
+        StockQuantity = initialStock;
+    }
+
+    public void RemoveStock(int amount)
+    {
+        if (amount &gt; StockQuantity) throw new Exception(&quot;Stock insuffisant&quot;);
+        StockQuantity -= amount;
+    }
+}
+</div></div></div></section></section><section class="chapter"><h3 id="notion-1.2" data-toc="notion-1.2">1.2 Les Objets de Valeur (Value Objects)</h3><p id="-f7lyy6_72">Imaginez un billet de 20 euros. Si vous l'&eacute;changez contre un autre billet de 20 euros, cela n'a aucune importance pour vous. Pourquoi ? Parce que ce billet n'a pas d'identit&eacute; propre dans votre portefeuille ; seule sa valeur compte.</p><p id="-f7lyy6_73">Un <span class="control" id="-f7lyy6_76">Value Object</span> est un objet qui n'a pas d'identit&eacute;. Il est d&eacute;fini uniquement par ses propri&eacute;t&eacute;s. S'il a les m&ecirc;mes valeurs, c'est le m&ecirc;me objet. Ils sont <span class="control" id="-f7lyy6_77">immuables</span>: on ne change pas leur valeur, on en cr&eacute;e un nouveau si n&eacute;cessaire.</p><div class="tabs" id="-f7lyy6_74" data-anchors="[-f7lyy6_78,-f7lyy6_79]"><div class="tabs__content" data-gtm="tab" id="-f7lyy6_78" data-title="Concept C#"><div class="code-block" data-lang="csharp" data-title="C#">
+public record Address(
+    string Street, 
+    string City, 
+    string ZipCode);
+
+// En C#, 'record' est parfait pour les Value Objects
+// car il gère l'égalité par valeur automatiquement.
+</div></div><div class="tabs__content" data-gtm="tab" id="-f7lyy6_79" data-title="Exemple avec Validation"><div class="code-block" data-lang="csharp" data-title="C#">
+public record Money
+{
+    public decimal Amount { get; init; }
+    public string Currency { get; init; }
+
+    public Money(decimal amount, string currency)
+    {
+        if (amount &lt; 0) 
+            throw new ArgumentException(&quot;Montant négatif interdit&quot;);
+        
+        Amount = amount;
+        Currency = currency;
+    }
+
+}
+</div></div></div><aside class="prompt" data-type="tip" data-title="" id="-f7lyy6_75"><p>Utilisez les Value Objects pour tout ce qui est plus complexe qu'une simple cha&icirc;ne de caract&egrave;res : adresses, prix, plages de dates, num&eacute;ros de t&eacute;l&eacute;phone.</p></aside></section><section class="chapter"><h3 id="notion-1.3" data-toc="notion-1.3">1.3 Les Exceptions de Domaine</h3><p id="-f7lyy6_82">Lorsqu'un arbitre siffle une faute au football, il n'arr&ecirc;te pas le match parce que le serveur de la FIFA est en panne. Il l'arr&ecirc;te parce qu'une r&egrave;gle du jeu a &eacute;t&eacute; enfreinte.</p><p id="-f7lyy6_83">Les <span class="control" id="-f7lyy6_85">Domain Exceptions</span> sont des erreurs qui concernent les r&egrave;gles m&eacute;tier, pas la technique. On les utilise pour signaler que le syst&egrave;me refuse de faire une action car elle violerait une r&egrave;gle.</p><div class="code-block" data-lang="csharp">
+public class DomainException : Exception
+{
+    public DomainException(string message) : base(message) { }
+}
+
+public class InsufficientFundsException : DomainException
+{
+public InsufficientFundsException()
+: base(&quot;Le solde du compte est insuffisant pour cette opération.&quot;) { }
+}
+</div></section><section class="chapter"><h3 id="notion-1.4" data-toc="notion-1.4">1.4 Les Interfaces de D&eacute;p&ocirc;ts (Repositories)</h3><p id="-f7lyy6_86">Imaginez que vous commandez un livre. Vous vous fichez de savoir si le magasin le prend dans une &eacute;tag&egrave;re en bois ou s'il utilise un robot dans un entrep&ocirc;t g&eacute;ant. Tout ce que vous voulez, c'est que le contrat &quot;Donne moi le livre avec cet ISBN&quot; soit rempli.</p><p id="-f7lyy6_87">Dans le Domaine, on d&eacute;finit des <span class="control" id="-f7lyy6_89">Interfaces</span>. On dit &quot;J'ai besoin d'un moyen de sauvegarder un Membre&quot;, mais on ne dit pas comment (SQL, NoSQL, Fichier).</p><style>.theme-dark .plantuml > svg {filter: hue-rotate(180deg) invert(0.9);}div.plantuml {overflow-x: auto;}</style><div class="plantuml"><?xml version="1.0" encoding="us-ascii" standalone="no"?><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" contentStyleType="text/css" height="118px" preserveAspectRatio="none" style="width:243px;height:118px;background:#FFFFFF;" version="1.1" viewBox="0 0 243 118" width="243px" zoomAndPan="magnify"><defs/><g><!--class IMemberRepository--><g id="elem_IMemberRepository"><rect codeLine="3" fill="#F1F1F1" height="97.4648" id="IMemberRepository" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;" width="222" x="7" y="7"/><ellipse cx="47.65" cy="23" fill="#B1B1B1" rx="11" ry="11" style="stroke:#181818;stroke-width:1.0;"/><path d="M43.5777,18.7651 L43.5777,16.6069 L50.9571,16.6069 L50.9571,18.7651 L48.4918,18.7651 L48.4918,26.8418 L50.9571,26.8418 L50.9571,29 L43.5777,29 L43.5777,26.8418 L46.0431,26.8418 L46.0431,18.7651 Z " fill="#000000"/><text fill="#000000" font-family="sans-serif" font-size="14" font-style="italic" lengthAdjust="spacing" textLength="133" x="67.35" y="28.291">IMemberRepository</text><line style="stroke:#181818;stroke-width:0.5;" x1="8" x2="228" y1="39" y2="39"/><line style="stroke:#181818;stroke-width:0.5;" x1="8" x2="228" y1="47" y2="47"/><ellipse cx="18" cy="60.7441" fill="#A6A6A6" rx="3" ry="3" style="stroke:#545454;stroke-width:1.0;"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="178" x="27" y="64.5352">GetById(Guid id) : Member</text><ellipse cx="18" cy="77.2324" fill="#A6A6A6" rx="3" ry="3" style="stroke:#545454;stroke-width:1.0;"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="196" x="27" y="81.0234">Add(Member member) : void</text><ellipse cx="18" cy="93.7207" fill="#A6A6A6" rx="3" ry="3" style="stroke:#545454;stroke-width:1.0;"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="142" x="27" y="97.5117">SaveChanges() : void</text></g><!--SRC=[FOex3i9030NxdEALYxW17Q68Kj302KniY8Ls7NataIAKk_D9n6j6UZFvgMaWfuXeoRhUBGgAZr9fAk9twWJjMU9D_2A3PItcCruLFjkZaLBFBOTcL8Ro3WUixUQFp64z47_u5fCfR_vAavnwIW_9uQ-MDm00]--></g></svg></div></section><section class="chapter"><h3 id="notion-1.5" data-toc="notion-1.5">1.5 Les &Eacute;v&eacute;nements de Domaine (Domain Events)</h3><p id="-f7lyy6_90">Quand une commande est pay&eacute;e, plusieurs choses doivent se passer : le stock doit &ecirc;tre diminu&eacute;, un email de confirmation doit partir, et le service comptabilit&eacute; doit &ecirc;tre pr&eacute;venu. Plut&ocirc;t que de tout coder au m&ecirc;me endroit, on lance une alerte : &quot;L'&eacute;v&eacute;nement 'CommandePay&eacute;e' a eu lieu !&quot;.</p><p id="-f7lyy6_91">Un <span class="control" id="-f7lyy6_94">Domain Event</span> est un message qui d&eacute;crit quelque chose qui s'est pass&eacute; dans le pass&eacute; au sein du domaine.</p><div class="code-block" data-lang="csharp">
+public interface IDomainEvent { }
+
+public record OrderPlacedEvent(Guid OrderId, DateTime OccurredOn) : IDomainEvent;
+</div></section><section class="chapter"><h3 id="exercice-partie-1" data-toc="exercice-partie-1">Exercice ambitieux : Le Syst&egrave;me de Biblioth&egrave;que</h3><p id="-f7lyy6_95"><span class="control" id="-f7lyy6_98">&Eacute;nonc&eacute; :</span> Vous devez mod&eacute;liser le c&oelig;ur d'un syst&egrave;me de gestion de biblioth&egrave;que.</p><ol class="list _decimal" id="-f7lyy6_96" type="1"><li class="list__item" id="-f7lyy6_99"><p id="-f7lyy6_103">Cr&eacute;ez un Value Object <code class="code" id="-f7lyy6_104">ISBN</code> qui valide qu'une cha&icirc;ne n'est pas vide.</p></li><li class="list__item" id="-f7lyy6_100"><p id="-f7lyy6_105">Cr&eacute;ez une Entit&eacute; <code class="code" id="-f7lyy6_106">Book</code> poss&eacute;dant un <code class="code" id="-f7lyy6_107">ISBN</code>, un titre et un statut (Disponible ou Emprunt&eacute;).</p></li><li class="list__item" id="-f7lyy6_101"><p id="-f7lyy6_108">Ajoutez une m&eacute;thode m&eacute;tier <code class="code" id="-f7lyy6_109">Borrow()</code> dans <code class="code" id="-f7lyy6_110">Book</code>. Si le livre est d&eacute;j&agrave; emprunt&eacute;, levez une <code class="code" id="-f7lyy6_111">BookAlreadyBorrowedException</code>.</p></li><li class="list__item" id="-f7lyy6_102"><p id="-f7lyy6_112">D&eacute;finissez l'interface <code class="code" id="-f7lyy6_113">IBookRepository</code>.</p></li></ol><section class="chapter"><div class="collapse"><div class="collapse__title"><h4 id="correction-de-l-exercice" data-toc="correction-de-l-exercice"><span class="control" id="-f7lyy6_116">Correction de l'exercice</span></h4></div><div class="collapse__content"><div class="code-block" data-lang="csharp">
+
+// 1. Value Object
+public record Isbn
+{
+    public string Value { get; init; }
+    public Isbn(string value)
+    {
+        if (string.IsNullOrWhiteSpace(value)) 
+            throw new DomainException(&quot;ISBN invalide&quot;);
+        Value = value;
+    }
+}
+
+// 3. Exception
+public class BookAlreadyBorrowedException : DomainException
+{
+public BookAlreadyBorrowedException() : base(&quot;Livre déjà emprunté&quot;) { }
+}
+
+// 2. Entity
+public class Book : Entity
+{
+public Isbn Isbn { get; private set; }
+public string Title { get; private set; }
+public bool IsBorrowed { get; private set; }
+
+    public Book(Guid id, Isbn isbn, string title) : base(id)
+    {
+        Isbn = isbn;
+        Title = title;
+        IsBorrowed = false;
+    }
+
+    public void Borrow()
+    {
+        if (IsBorrowed) throw new BookAlreadyBorrowedException();
+        IsBorrowed = true;
+    }
+
+}
+
+// 4. Interface
+public interface IBookRepository
+{
+Task&lt;Book?&gt; GetByIsbnAsync(Isbn isbn);
+Task AddAsync(Book book);
+}
+
+</div></div></div></section></section><section class="chapter"><h3 id="conclusion-de-la-partie-1" data-toc="conclusion-de-la-partie-1">Conclusion de la Partie 1</h3><p id="-f7lyy6_117">La couche Domaine est le sanctuaire de votre application. En isolant vos r&egrave;gles m&eacute;tier dans des Entit&eacute;s et des Value Objects, vous cr&eacute;ez un code qui est &agrave; la fois une documentation vivante de votre m&eacute;tier et une forteresse contre les bugs techniques. Souvenez-vous : le Domaine ne conna&icirc;t rien de la base de donn&eacute;es ou de l'Internet. Il ne conna&icirc;t que le M&eacute;tier.</p></section></section><section class="chapter"><h2 id="2-la-couche-application-les-cas-d-utilisation" data-toc="2-la-couche-application-les-cas-d-utilisation">2. La Couche Application : Les Cas d'Utilisation</h2><p id="-f7lyy6_118">Imaginez que vous avez tous les ingr&eacute;dients de qualit&eacute; (le Domaine) pour cuisiner un plat exceptionnel. Cependant, les ingr&eacute;dients ne se cuisinent pas tout seuls. Il vous faut une recette qui dise : &quot;Prends la viande, fais-la d'abord dorer, puis ajoute les l&eacute;gumes.&quot;</p><p id="-f7lyy6_119">La couche <span class="control" id="-f7lyy6_128">Application</span> est cette recette. Elle ne sait pas quel type de po&ecirc;le vous utilisez (Infrastructure), mais elle orchestre le mouvement des ingr&eacute;dients pour r&eacute;aliser un objectif pr&eacute;cis. C'est ici que nous d&eacute;finissons ce que l' utilisateur peut concr&egrave;tement faire avec notre syst&egrave;me.</p><p id="-f7lyy6_120">Dans cette section, nous allons voir comment transformer une intention utilisateur en une action coordonn&eacute;e sur notre domaine.</p><section class="chapter"><h3 id="notion-2.1" data-toc="notion-2.1">2.1 Les Cas d'Utilisation (Use Cases)</h3><p id="-f7lyy6_129">Avez-vous d&eacute;j&agrave; observ&eacute; un chef d'orchestre ? Il ne joue d'aucun instrument pendant le concert. Son r&ocirc;le est de s'assurer que le violoniste et le pianiste commencent exactement au bon moment.</p><p id="-f7lyy6_130">En Clean Architecture, un <span class="control" id="-f7lyy6_133">Use Case</span> (ou Cas d'Utilisation) est un chef d'orchestre. Il re&ccedil;oit une demande, va chercher les entit&eacute;s n&eacute;cessaires dans le d&eacute;p&ocirc;t (Repository), appelle les m&eacute;thodes de ces entit&eacute;s, et sauvegarde le r&eacute;sultat.</p><style>.theme-dark .plantuml > svg {filter: hue-rotate(180deg) invert(0.9);}div.plantuml {overflow-x: auto;}</style><div class="plantuml"><?xml version="1.0" encoding="us-ascii" standalone="no"?><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" contentStyleType="text/css" height="238px" preserveAspectRatio="none" style="width:333px;height:238px;background:#FFFFFF;" version="1.1" viewBox="0 0 333 238" width="333px" zoomAndPan="magnify"><defs/><g><line style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5.0,5.0;" x1="51" x2="51" y1="36.4883" y2="203.041"/><line style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5.0,5.0;" x1="164.5" x2="164.5" y1="36.4883" y2="203.041"/><line style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5.0,5.0;" x1="272.5" x2="272.5" y1="36.4883" y2="203.041"/><rect fill="#E3E3E3" height="30.4883" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;" width="92" x="5" y="5"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="78" x="12" y="25.5352">Application</text><rect fill="#E3E3E3" height="30.4883" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;" width="92" x="5" y="202.041"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="78" x="12" y="222.5762">Application</text><rect fill="#E3E3E3" height="30.4883" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;" width="87" x="121.5" y="5"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="73" x="128.5" y="25.5352">Repository</text><rect fill="#E3E3E3" height="30.4883" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;" width="87" x="121.5" y="202.041"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="73" x="128.5" y="222.5762">Repository</text><rect fill="#E3E3E3" height="30.4883" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;" width="109" x="218.5" y="5"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="95" x="225.5" y="25.5352">Domain Entity</text><rect fill="#E3E3E3" height="30.4883" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;" width="109" x="218.5" y="202.041"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="95" x="225.5" y="222.5762">Domain Entity</text><polygon fill="#181818" points="153,63.7988,163,67.7988,153,71.7988,157,67.7988" style="stroke:#181818;stroke-width:1.0;"/><line style="stroke:#181818;stroke-width:1.0;" x1="51" x2="159" y1="67.7988" y2="67.7988"/><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="67" x="58" y="63.0566">GetById(id)</text><polygon fill="#181818" points="62,93.1094,52,97.1094,62,101.1094,58,97.1094" style="stroke:#181818;stroke-width:1.0;"/><line style="stroke:#181818;stroke-width:1.0;" x1="56" x2="164" y1="97.1094" y2="97.1094"/><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="81" x="68" y="92.3672">Return Entity</text><polygon fill="#181818" points="261,122.4199,271,126.4199,261,130.4199,265,126.4199" style="stroke:#181818;stroke-width:1.0;"/><line style="stroke:#181818;stroke-width:1.0;" x1="51" x2="267" y1="126.4199" y2="126.4199"/><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="98" x="58" y="121.6777">PerformAction()</text><polygon fill="#181818" points="62,151.7305,52,155.7305,62,159.7305,58,155.7305" style="stroke:#181818;stroke-width:1.0;"/><line style="stroke:#181818;stroke-width:1.0;" x1="56" x2="272" y1="155.7305" y2="155.7305"/><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="33" x="68" y="150.9883">Done</text><polygon fill="#181818" points="153,181.041,163,185.041,153,189.041,157,185.041" style="stroke:#181818;stroke-width:1.0;"/><line style="stroke:#181818;stroke-width:1.0;" x1="51" x2="159" y1="185.041" y2="185.041"/><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="90" x="58" y="180.2988">SaveChanges()</text><!--SRC=[LOv12i8m44NtESNWgbru0HT2j4NSIJn1I4SxQ6P2CXLwUrjBaMxVUt-OyY9EFli8KLX2doKYQ1xGJ5GfKFAiiBCflIbu9U4T-09sgnqcAQIInvzrMzj8zCJGif8kGMkCXVqH71pWWdeQhrr5NMtS3Eq47UgGrydIjXE-ONv8ZZRCZrIrQTU-4SR_oRl_uBdt_CHIrLy0]--></g></svg></div><div class="code-block" data-lang="csharp">
+public class BorrowBookUseCase
+{
+    private readonly IBookRepository _repository;
+
+    public BorrowBookUseCase(IBookRepository repository)
+    {
+        _repository = repository;
+    }
+
+    public async Task ExecuteAsync(Guid bookId)
+    {
+        // 1. Récupération
+        var book = await _repository.GetByIdAsync(bookId);
+        
+        if (book == null) throw new Exception(&quot;Livre introuvable&quot;);
+
+        // 2. Action métier (définie dans le domaine)
+        book.Borrow();
+
+        // 3. Persistance
+        await _repository.UpdateAsync(book);
+    }
+
+}
+</div></section><section class="chapter"><h3 id="notion-2.2" data-toc="notion-2.2">2.2 Les DTOs (Data Transfer Objects)</h3><p id="-f7lyy6_134">Imaginez que vous postulez pour un emploi. Vous n'envoyez pas votre personne physique par la poste ; vous envoyez un CV (un document contenant uniquement les donn&eacute;es n&eacute;cessaires).</p><p id="-f7lyy6_135">Un <span class="control" id="-f7lyy6_138">DTO</span> est un objet simple (souvent un <code class="code" id="-f7lyy6_139">record</code> en C#) utilis&eacute; pour transporter des donn&eacute;es entre l'API et la couche Application. On ne veut jamais exposer nos Entit&eacute;s de domaine directement &agrave; l'ext&eacute;rieur pour ne pas coupler notre logique interne au monde externe.</p><div class="code-block" data-lang="csharp">
+// DTO d'entrée (Request)
+public record CreateBookRequest(string Title, string Isbn);
+
+// DTO de sortie (Response)
+public record BookResponse(Guid Id, string Title, bool IsBorrowed);
+</div><aside class="prompt" data-type="note" data-title="" id="-f7lyy6_137"><p>Les DTOs ne contiennent aucune logique. Ce sont des sacs de donn&eacute;es.</p></aside></section><section class="chapter"><h3 id="notion-2.3" data-toc="notion-2.3">2.3 La Validation Applicative</h3><p id="-f7lyy6_140">Avant d'entrer dans une zone s&eacute;curis&eacute;e, un garde v&eacute;rifie que vous avez bien une pi&egrave;ce d'identit&eacute; et qu'elle est au bon format. Il ne v&eacute;rifie pas si vous &ecirc;tes une &quot;bonne personne&quot; (&ccedil;a, c'est le m&eacute;tier), il v&eacute;rifie juste le document.</p><p id="-f7lyy6_141">Nous utilisons <span class="control" id="-f7lyy6_143">FluentValidation</span> pour v&eacute;rifier que les DTOs entrants sont corrects (titre non vide, format d'email valide, etc.) avant m&ecirc;me de toucher au domaine.</p><div class="code-block" data-lang="csharp">
+using FluentValidation;
+
+public class CreateBookValidator : AbstractValidator&lt;CreateBookRequest&gt;
+{
+public CreateBookValidator()
+{
+RuleFor(x =&gt; x.Title)
+.NotEmpty().WithMessage(&quot;Le titre est obligatoire&quot;)
+.MaximumLength(100);
+
+        RuleFor(x =&gt; x.Isbn)
+            .Length(13).WithMessage(&quot;L'ISBN doit faire 13 caractères&quot;);
+    }
+
+}
+</div></section><section class="chapter"><h3 id="notion-2.4" data-toc="notion-2.4">2.4 Le Mapping</h3><p id="-f7lyy6_144">Lorsque vous passez d'une langue &agrave; une autre, vous avez besoin d'un traducteur qui prend les concepts de l'un pour les mettre dans les mots de l'autre.</p><p id="-f7lyy6_145">Le <span class="control" id="-f7lyy6_149">Mapping</span> consiste &agrave; copier les donn&eacute;es d'une Entit&eacute; vers un DTO. Faire cela manuellement est fastidieux. Des outils comme <span class="control" id="-f7lyy6_150">Mapster</span> ou <span class="control" id="-f7lyy6_151">AutoMapper</span> automatisent ce processus.</p><div class="code-block" data-lang="csharp">
+// Exemple avec Mapster
+public BookResponse Handle(Book book)
+{
+    // On projette l'entité vers le DTO de réponse
+    return book.Adapt&lt;BookResponse&gt;();
+}
+</div><section class="chapter"><h4 id="exercice-2-cr-ez-un-dto-userresponse-avec-id-et-fullname-crivez-une-m-thode-manuelle-qui" data-toc="exercice-2-cr-ez-un-dto-userresponse-avec-id-et-fullname-crivez-une-m-thode-manuelle-qui"><span class="control" id="-f7lyy6_154">Exercice 2 :</span> Cr&eacute;ez un DTO <code class="code" id="-f7lyy6_155">UserResponse</code> avec <code class="code" id="-f7lyy6_156">Id</code> et <code class="code" id="-f7lyy6_157">FullName</code>. &Eacute;crivez une m&eacute;thode manuelle qui</h4><p id="-f7lyy6_153">transforme une entit&eacute; <code class="code" id="-f7lyy6_158">Member</code> (vue en partie 1) en ce DTO.</p></section><section class="chapter"><div class="collapse"><div class="collapse__title"><h4 id="correction-exercice-2" data-toc="correction-exercice-2"><span class="control" id="-f7lyy6_161">Correction exercice 2</span></h4></div><div class="collapse__content"><div class="code-block" data-lang="csharp">
+public record UserResponse(Guid Id, string FullName);
+
+public UserResponse MapToResponse(Member member)
+{
+return new UserResponse(
+member.Id,
+$&quot;{member.FirstName} {member.LastName}&quot;
+);
+}
+</div></div></div></section></section><section class="chapter"><h3 id="notion-2.5" data-toc="notion-2.5">2.5 Interfaces de Services Externes</h3><p id="-f7lyy6_162">Si votre recette dit &quot;envoie un message de confirmation&quot;, elle ne doit pas pr&eacute;ciser si c'est par pigeon voyageur, par mail ou par SMS.</p><p id="-f7lyy6_163">La couche Application d&eacute;finit des interfaces pour les services dont elle a besoin, mais qui ne sont pas du domaine ( infrastructure).</p><div class="code-block" data-lang="csharp">
+public interface IEmailService
+{
+    Task SendWelcomeEmailAsync(string email, string name);
+}
+</div></section><section class="chapter"><h3 id="exercice-partie-2" data-toc="exercice-partie-2">Exercice ambitieux : Cr&eacute;ation d'un Membre</h3><p id="-f7lyy6_166"><span class="control" id="-f7lyy6_169">&Eacute;nonc&eacute; :</span> Impl&eacute;mentez le cas d'utilisation &quot;Enregistrer un nouveau membre&quot;.</p><ol class="list _decimal" id="-f7lyy6_167" type="1"><li class="list__item" id="-f7lyy6_170"><p id="-f7lyy6_173">Cr&eacute;ez le DTO <code class="code" id="-f7lyy6_174">RegisterMemberRequest</code> (FirstName, LastName, Email).</p></li><li class="list__item" id="-f7lyy6_171"><p id="-f7lyy6_175">Cr&eacute;ez le validateur FluentValidation pour ce DTO.</p></li><li class="list__item" id="-f7lyy6_172"><p id="-f7lyy6_176">Cr&eacute;ez la classe <code class="code" id="-f7lyy6_178">RegisterMemberHandler</code>. Elle doit :</p><ul class="list _bullet" id="-f7lyy6_177"><li class="list__item" id="-f7lyy6_179"><p id="-f7lyy6_183">V&eacute;rifier si l'email n'est pas d&eacute;j&agrave; utilis&eacute; (via <code class="code" id="-f7lyy6_184">IMemberRepository</code>).</p></li><li class="list__item" id="-f7lyy6_180"><p id="-f7lyy6_185">Cr&eacute;er l'entit&eacute; <code class="code" id="-f7lyy6_186">Member</code>.</p></li><li class="list__item" id="-f7lyy6_181"><p id="-f7lyy6_187">Sauvegarder.</p></li><li class="list__item" id="-f7lyy6_182"><p id="-f7lyy6_188">Envoyer un mail de bienvenue via <code class="code" id="-f7lyy6_189">IEmailService</code>.</p></li></ul></li></ol><section class="chapter"><div class="collapse"><div class="collapse__title"><h4 id="correction-de-l-exercice" data-toc="correction-de-l-exercice"><span class="control" id="-f7lyy6_192">Correction de l'exercice</span></h4></div><div class="collapse__content"><div class="code-block" data-lang="csharp">
+public record RegisterMemberRequest(
+    string FirstName, 
+    string LastName, 
+    string Email);
+
+public class RegisterMemberHandler
+{
+private readonly IMemberRepository _repository;
+private readonly IEmailService _emailService;
+
+    public RegisterMemberHandler(
+        IMemberRepository repository, 
+        IEmailService emailService)
+    {
+        _repository = repository;
+        _emailService = emailService;
+    }
+
+    public async Task HandleAsync(RegisterMemberRequest request)
+    {
+        // On pourrait ajouter une validation ici
+        
+        var member = new Member(
+            Guid.NewGuid(), 
+            request.FirstName, 
+            request.LastName
+        );
+
+        await _repository.AddAsync(member);
+        await _emailService.SendWelcomeEmailAsync(
+            request.Email, 
+            request.FirstName
+        );
+    }
+
+}
+</div></div></div></section></section><section class="chapter"><h3 id="conclusion-de-la-partie-2" data-toc="conclusion-de-la-partie-2">Conclusion de la Partie 2</h3><p id="-f7lyy6_193">La couche Application est le ciment de votre architecture. Elle transforme les intentions de vos utilisateurs en actions concr&egrave;tes sur votre Domaine. En utilisant des DTOs et des interfaces, elle garantit que votre logique m&eacute;tier reste isol&eacute;e et pure, tout en orchestrant des processus complexes comme la validation et les appels de services externes.</p></section></section><section class="chapter"><h2 id="3-la-couche-infrastructure-les-d-tails-techniques" data-toc="3-la-couche-infrastructure-les-d-tails-techniques">3. La Couche Infrastructure : Les D&eacute;tails Techniques</h2><p id="-f7lyy6_194">La couche <span class="control" id="-f7lyy6_204">Infrastructure</span> est le bras arm&eacute; de votre application. Si le Domaine est le cerveau (les r&egrave;gles) et l'Application le syst&egrave;me nerveux (l'orchestration), l'Infrastructure repr&eacute;sente les muscles et les outils : la base de donn&eacute;es, le serveur de mail, le syst&egrave;me de fichiers ou les API tierces.</p><p id="-f7lyy6_195">L'utilit&eacute; de cette couche est d'isoler toute la complexit&eacute; technique et les d&eacute;pendances vers des outils externes. En concentrant la technique ici, vous permettez au reste de l'application de rester &quot;pur&quot; et facile &agrave; tester.</p><p id="-f7lyy6_196">Dans cette section, nous allons transformer nos interfaces abstraites en outils concrets et performants.</p><section class="chapter"><h3 id="notion-3.1" data-toc="notion-3.1">3.1 Persistance avec Entity Framework Core</h3><p id="-f7lyy6_205">Imaginez un traducteur qui travaille dans un tribunal. D'un c&ocirc;t&eacute;, un t&eacute;moin parle une langue ancienne (les Objets C#) et de l'autre, le juge &eacute;crit dans un registre officiel (les tables SQL). Le traducteur doit s'assurer que chaque nuance est conserv&eacute;e lors du passage de l'un &agrave; l'autre.</p><p id="-f7lyy6_206"><span class="control" id="-f7lyy6_210">Entity Framework Core (EF Core)</span> joue ce r&ocirc;le de traducteur (ORM - Object Relational Mapper). Il fait le pont entre vos entit&eacute;s de domaine et votre base de donn&eacute;es <span class="control" id="-f7lyy6_211">PostgreSQL</span>.</p><style>.theme-dark .plantuml > svg {filter: hue-rotate(180deg) invert(0.9);}div.plantuml {overflow-x: auto;}</style><div class="plantuml"><?xml version="1.0" encoding="us-ascii" standalone="no"?><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" contentStyleType="text/css" height="394px" preserveAspectRatio="none" style="width:229px;height:394px;background:#FFFFFF;" version="1.1" viewBox="0 0 229 394" width="229px" zoomAndPan="magnify"><defs/><g><!--cluster Domain--><g id="cluster_Domain"><path d="M56.5,280.24 L113.5,280.24 A3.75,3.75 0 0 1 116,282.74 L123,302.7283 L171.5,302.7283 A2.5,2.5 0 0 1 174,305.2283 L174,385.36 A2.5,2.5 0 0 1 171.5,387.86 L56.5,387.86 A2.5,2.5 0 0 1 54,385.36 L54,282.74 A2.5,2.5 0 0 1 56.5,280.24 " fill="none" style="stroke:#000000;stroke-width:1.5;"/><line style="stroke:#000000;stroke-width:1.5;" x1="54" x2="123" y1="302.7283" y2="302.7283"/><text fill="#000000" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacing" textLength="56" x="58" y="295.7752">Domain</text></g><!--cluster Infrastructure--><g id="cluster_Infrastructure"><path d="M8.5,6 L108.5,6 A3.75,3.75 0 0 1 111,8.5 L118,28.4883 L219.5,28.4883 A2.5,2.5 0 0 1 222,30.9883 L222,228.74 A2.5,2.5 0 0 1 219.5,231.24 L8.5,231.24 A2.5,2.5 0 0 1 6,228.74 L6,8.5 A2.5,2.5 0 0 1 8.5,6 " fill="none" style="stroke:#000000;stroke-width:1.5;"/><line style="stroke:#000000;stroke-width:1.5;" x1="6" x2="118" y1="28.4883" y2="28.4883"/><text fill="#000000" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacing" textLength="99" x="10" y="21.5352">Infrastructure</text></g><!--class Member--><g id="elem_Member"><rect codeLine="4" fill="#F1F1F1" height="56.6211" id="Member" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;" width="88" x="70" y="315.24"/><ellipse cx="85" cy="335.5505" fill="#C2C2C2" rx="11" ry="11" style="stroke:#181818;stroke-width:1.0;"/><path d="M87.9731,341.1936 Q87.3921,341.4924 86.7529,341.6419 Q86.1138,341.7913 85.4082,341.7913 Q82.9014,341.7913 81.5815,340.1394 Q80.2617,338.4876 80.2617,335.3665 Q80.2617,332.2371 81.5815,330.5852 Q82.9014,328.9334 85.4082,328.9334 Q86.1138,328.9334 86.7612,329.0828 Q87.4087,329.2322 87.9731,329.531 L87.9731,332.2537 Q87.3423,331.6726 86.7488,331.4028 Q86.1553,331.1331 85.5244,331.1331 Q84.1797,331.1331 83.4949,332.1997 Q82.8101,333.2664 82.8101,335.3665 Q82.8101,337.4583 83.4949,338.5249 Q84.1797,339.5916 85.5244,339.5916 Q86.1553,339.5916 86.7488,339.3218 Q87.3423,339.052 87.9731,338.471 Z " fill="#000000"/><text fill="#000000" font-family="sans-serif" font-size="12" font-style="italic" lengthAdjust="spacing" textLength="43" x="105.5" y="331.8416">&#171;Entity&#187;</text><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="56" x="99" y="347.908">Member</text><line style="stroke:#181818;stroke-width:0.5;" x1="71" x2="157" y1="355.8611" y2="355.8611"/><line style="stroke:#181818;stroke-width:0.5;" x1="71" x2="157" y1="363.8611" y2="363.8611"/></g><!--class ApplicationDbContext--><g id="elem_ApplicationDbContext"><rect codeLine="7" fill="#F1F1F1" height="56.6211" id="ApplicationDbContext" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;" width="184" x="22" y="41"/><ellipse cx="37" cy="61.3105" fill="#C2C2C2" rx="11" ry="11" style="stroke:#181818;stroke-width:1.0;"/><path d="M39.9731,66.9536 Q39.3921,67.2524 38.7529,67.4019 Q38.1138,67.5513 37.4082,67.5513 Q34.9014,67.5513 33.5815,65.8994 Q32.2617,64.2476 32.2617,61.1265 Q32.2617,57.9971 33.5815,56.3452 Q34.9014,54.6934 37.4082,54.6934 Q38.1138,54.6934 38.7612,54.8428 Q39.4087,54.9922 39.9731,55.291 L39.9731,58.0137 Q39.3423,57.4326 38.7488,57.1628 Q38.1553,56.8931 37.5244,56.8931 Q36.1797,56.8931 35.4949,57.9597 Q34.8101,59.0264 34.8101,61.1265 Q34.8101,63.2183 35.4949,64.2849 Q36.1797,65.3516 37.5244,65.3516 Q38.1553,65.3516 38.7488,65.0818 Q39.3423,64.812 39.9731,64.231 Z " fill="#000000"/><text fill="#000000" font-family="sans-serif" font-size="12" font-style="italic" lengthAdjust="spacing" textLength="73" x="90.5" y="57.6016">&#171;DbContext&#187;</text><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="152" x="51" y="73.668">ApplicationDbContext</text><line style="stroke:#181818;stroke-width:0.5;" x1="23" x2="205" y1="81.6211" y2="81.6211"/><line style="stroke:#181818;stroke-width:0.5;" x1="23" x2="205" y1="89.6211" y2="89.6211"/></g><!--class MemberConfiguration--><g id="elem_MemberConfiguration"><rect codeLine="8" fill="#F1F1F1" height="56.6211" id="MemberConfiguration" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;" width="184" x="22" y="158.62"/><ellipse cx="37" cy="178.9305" fill="#C2C2C2" rx="11" ry="11" style="stroke:#181818;stroke-width:1.0;"/><path d="M39.9731,184.5736 Q39.3921,184.8724 38.7529,185.0219 Q38.1138,185.1713 37.4082,185.1713 Q34.9014,185.1713 33.5815,183.5194 Q32.2617,181.8676 32.2617,178.7465 Q32.2617,175.6171 33.5815,173.9652 Q34.9014,172.3134 37.4082,172.3134 Q38.1138,172.3134 38.7612,172.4628 Q39.4087,172.6122 39.9731,172.911 L39.9731,175.6337 Q39.3423,175.0526 38.7488,174.7828 Q38.1553,174.5131 37.5244,174.5131 Q36.1797,174.5131 35.4949,175.5797 Q34.8101,176.6464 34.8101,178.7465 Q34.8101,180.8383 35.4949,181.9049 Q36.1797,182.9716 37.5244,182.9716 Q38.1553,182.9716 38.7488,182.7018 Q39.3423,182.432 39.9731,181.851 Z " fill="#000000"/><text fill="#000000" font-family="sans-serif" font-size="12" font-style="italic" lengthAdjust="spacing" textLength="62" x="96" y="175.2216">&#171;Mapping&#187;</text><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="152" x="51" y="191.288">MemberConfiguration</text><line style="stroke:#181818;stroke-width:0.5;" x1="23" x2="205" y1="199.2411" y2="199.2411"/><line style="stroke:#181818;stroke-width:0.5;" x1="23" x2="205" y1="207.2411" y2="207.2411"/></g><!--reverse link ApplicationDbContext to MemberConfiguration--><g id="link_ApplicationDbContext_MemberConfiguration"><path codeLine="10" d="M114,110 C114,128.31 114,140.2 114,158.46 " fill="none" id="ApplicationDbContext-backto-MemberConfiguration" style="stroke:#181818;stroke-width:1.0;"/><polygon fill="none" points="114,98,110,104,114,110,118,104,114,98" style="stroke:#181818;stroke-width:1.0;"/></g><!--link MemberConfiguration to Member--><g id="link_MemberConfiguration_Member"><path codeLine="11" d="M114,215.57 C114,243.63 114,280.82 114,308.89 " fill="none" id="MemberConfiguration-to-Member" style="stroke:#181818;stroke-width:1.0;stroke-dasharray:7.0,7.0;"/><polygon fill="#181818" points="114,314.89,118,305.89,114,309.89,110,305.89,114,314.89" style="stroke:#181818;stroke-width:1.0;"/><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="34" x="115" y="260.8084">maps</text></g><!--SRC=[RO_12i8m38RlVOgm-_O0CWhYF7ZOGsGbcsLhMj8C5F7TBGCLPJa5yd_VJ_BiEQ5WW10vkgl4GA2oaadePfm8gYu6z5p1mq0Pjs3Eq5COIA1jpwnUxzQQvnUuy2YOYyJfAlGB7bDQl4FraRlX55dffaNpsOlflwLSHZ-jia4bssDAdgUjSrSNwteFDNkwfh7lPmuGCEKN]--></g></svg></div><div class="tabs" id="-f7lyy6_208" data-anchors="[-f7lyy6_212,-f7lyy6_213]"><div class="tabs__content" data-gtm="tab" id="-f7lyy6_212" data-title="Mapping C# (Fluent API)"><div class="code-block" data-lang="csharp" data-title="C#">
+public class MemberConfiguration : IEntityTypeConfiguration&lt;Member&gt;
+{
+    public void Configure(EntityTypeBuilder&lt;Member&gt; builder)
+    {
+        builder.ToTable(&quot;members&quot;);
+        builder.HasKey(m =&gt; m.Id);
+
+        builder.Property(m =&gt; m.FirstName)
+            .IsRequired()
+            .HasMaxLength(50);
+            
+        builder.Property(m =&gt; m.LastName)
+            .IsRequired()
+            .HasMaxLength(50);
+    }
+
+}
+</div></div><div class="tabs__content" data-gtm="tab" id="-f7lyy6_213" data-title="SQL (PostgreSQL)"><div class="code-block" data-lang="sql" data-title="SQL">
+-- Structure générée par EF Core pour Postgresql
+CREATE TABLE IF NOT EXISTS members
+(
+    id
+    UUID
+    PRIMARY
+    KEY,
+    first_name
+    VARCHAR
+(
+    50
+) NOT NULL,
+    last_name VARCHAR
+(
+    50
+) NOT NULL
+    );
+</div></div></div><aside class="prompt" data-type="tip" data-title="" id="-f7lyy6_209"><p id="-f7lyy6_216"><span class="control" id="-f7lyy6_219">Exercice 3 :</span> &Eacute;crivez le code SQL pour cr&eacute;er une table <code class="code" id="-f7lyy6_220">products</code> correspondant &agrave; l'entit&eacute; <code class="code" id="-f7lyy6_221">Product</code> (Id, Name, StockQuantity).</p><p id="-f7lyy6_217"><span class="control" id="-f7lyy6_222">Correction exercice 3</span></p><div class="code-block" data-lang="sql">
+CREATE TABLE products (
+    id UUID PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    stock_quantity INTEGER NOT NULL DEFAULT 0,
+    CONSTRAINT chk_stock_positive CHECK (stock_quantity &gt;= 0)
+);
+</div></aside></section><section class="chapter"><h3 id="notion-3.2" data-toc="notion-3.2">3.2 Impl&eacute;mentation des Repositories</h3><p id="-f7lyy6_223">Imaginez un biblioth&eacute;caire &agrave; qui vous donnez une liste de courses. Il conna&icirc;t parfaitement l'organisation des rayonnages, sait quels livres sont en r&eacute;serve et comment utiliser l'&eacute;chelle pour atteindre le sommet. Vous, vous voulez juste votre livre.</p><p id="-f7lyy6_224">L'impl&eacute;mentation du <span class="control" id="-f7lyy6_226">Repository</span> dans l'Infrastructure utilise le <code class="code" id="-f7lyy6_227">DbContext</code> pour effectuer les op&eacute;rations r&eacute;elles sur la base de donn&eacute;es, tout en respectant l'interface d&eacute;finie dans le Domaine.</p><div class="code-block" data-lang="csharp">
+public class SqlMemberRepository : IMemberRepository
+{
+    private readonly ApplicationDbContext _context;
+
+    public SqlMemberRepository(ApplicationDbContext context)
+    {
+        _context = context;
+    }
+
+    public async Task&lt;Member?&gt; GetByIdAsync(Guid id)
+    {
+        return await _context.Members
+            .FirstOrDefaultAsync(m =&gt; m.Id == id);
+    }
+
+    public async Task AddAsync(Member member)
+    {
+        await _context.Members.AddAsync(member);
+        await _context.SaveChangesAsync();
+    }
+
+}
+</div></section><section class="chapter"><h3 id="notion-3.3" data-toc="notion-3.3">3.3 Services Externes : Mail et Stockage</h3><p id="-f7lyy6_228">Imaginez que vous envoyez un colis. Vous d&eacute;posez votre bo&icirc;te au guichet de la poste. Vous ne savez pas si elle partira par camion, par train ou par avion. Vous faites confiance au syst&egrave;me postal pour utiliser le bon canal technique.</p><p id="-f7lyy6_229">L'Infrastructure contient les impl&eacute;mentations pour communiquer avec le monde ext&eacute;rieur (SMTP pour les mails, Azure/AWS pour le stockage).</p><div class="code-block" data-lang="csharp">
+public class SmtpEmailService : IEmailService
+{
+    public async Task SendWelcomeEmailAsync(string email, string name)
+    {
+        // Ici, on utiliserait une bibliothèque comme MailKit 
+        // pour envoyer un vrai mail via un serveur SMTP.
+        Console.WriteLine($&quot;Mail envoyé à {email} : Bienvenue {name} !&quot;);
+        await Task.CompletedTask;
+    }
+}
+</div></section><section class="chapter"><h3 id="notion-3.4" data-toc="notion-3.4">3.4 S&eacute;curit&eacute; et Identit&eacute;</h3><p id="-f7lyy6_231">Imaginez un vigile &agrave; l'entr&eacute;e d'un immeuble de bureaux. Il v&eacute;rifie votre badge, s'assure qu'il n'est pas p&eacute;rim&eacute; et regarde &agrave; quels &eacute;tages vous avez le droit d'acc&eacute;der. Le vigile ne d&eacute;cide pas des r&egrave;gles de l'entreprise, il les applique techniquement.</p><p id="-f7lyy6_232">En .NET, on utilise souvent <span class="control" id="-f7lyy6_234">ASP.NET Core Identity</span>. L'Infrastructure configure les magasins d'utilisateurs et les jetons JWT (JSON Web Tokens).</p><aside class="prompt" data-type="warning" data-title="" id="-f7lyy6_233"><p>Ne stockez jamais de mots de passe en clair. Utilisez toujours des fonctions de hachage robustes (BCrypt, Argon2), ce que Identity fait par d&eacute;faut.</p></aside></section><section class="chapter"><h3 id="notion-3.5" data-toc="notion-3.5">3.5 Caching avec Redis</h3><p id="-f7lyy6_235">Imaginez que vous cuisinez souvent la m&ecirc;me recette. Au lieu d'aller chercher le sel &agrave; la cave &agrave; chaque fois, vous en gardez un petit pot sur votre plan de travail. C'est beaucoup plus rapide.</p><p id="-f7lyy6_236">Le <span class="control" id="-f7lyy6_239">Caching</span> consiste &agrave; stocker des donn&eacute;es fr&eacute;quemment consult&eacute;es dans une m&eacute;moire ultra-rapide (comme Redis) pour soulager la base de donn&eacute;es principale.</p><div class="code-block" data-lang="csharp">
+// Exemple d'utilisation d'un cache distribué
+public class CachedMemberRepository : IMemberRepository
+{
+    private readonly IMemberRepository _inner;
+    private readonly IDistributedCache _cache;
+
+    // Pattern Decorator : on enveloppe le repo SQL 
+    // pour ajouter une couche de cache
+    public async Task&lt;Member?&gt; GetByIdAsync(Guid id)
+    {
+        // Logique de récupération dans Redis...
+        // Si absent, appel à _inner.GetByIdAsync(id)...
+    }
+
+}
+</div></section><section class="chapter"><h3 id="exercice-partie-3" data-toc="exercice-partie-3">Exercice ambitieux : Persistance d'un Syst&egrave;me de Biblioth&egrave;que</h3><p id="-f7lyy6_240"><span class="control" id="-f7lyy6_244">&Eacute;nonc&eacute; :</span> Vous allez mettre en place l'infrastructure pour le syst&egrave;me de biblioth&egrave;que.</p><ol class="list _decimal" id="-f7lyy6_241" type="1"><li class="list__item" id="-f7lyy6_245"><p id="-f7lyy6_248">Configurez le mapping EF Core pour l'entit&eacute; <code class="code" id="-f7lyy6_249">Book</code> (vue en Partie 1). L'ISBN doit &ecirc;tre stock&eacute; comme une simple cha&icirc;ne de caract&egrave;res (Conversion de valeur).</p></li><li class="list__item" id="-f7lyy6_246"><p id="-f7lyy6_250">Impl&eacute;mentez <code class="code" id="-f7lyy6_251">SqlBookRepository</code>.</p></li><li class="list__item" id="-f7lyy6_247"><p id="-f7lyy6_252">&Eacute;crivez le fichier <code class="code" id="-f7lyy6_253">docker-compose.yml</code> pour lancer une base de donn&eacute;es PostgreSQL.</p></li></ol><p id="-f7lyy6_242"><span class="control" id="-f7lyy6_254">Correction de l'exercice</span></p><section class="procedure-steps" id="-f7lyy6_243"><ol class="list _decimal"><li class="list__item" id="-f7lyy6_255"><p>Mapping EF Core avec conversion de Value Object : </p><div class="code-block" data-lang="csharp">
+public class BookConfiguration : IEntityTypeConfiguration&lt;Book&gt;
+{
+    public void Configure(EntityTypeBuilder&lt;Book&gt; builder)
+    {
+        builder.HasKey(b =&gt; b.Id);
+
+        // On convertit le Value Object Isbn en string pour la DB
+        builder.Property(b =&gt; b.Isbn)
+            .HasConversion(
+                isbn =&gt; isbn.Value,
+                value =&gt; new Isbn(value))
+            .HasMaxLength(13);
+    }
+
+}
+</div></li><li class="list__item" id="-f7lyy6_256"><p>Configuration Docker : </p><div class="code-block" data-lang="yaml">
+version: '3.8'
+services:
+  db:
+    image: postgres:latest
+    environment:
+      POSTGRES_DB: library_db
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: password123
+    ports:
+      - &quot;5432:5432&quot;
+</div></li></ol></section></section><section class="chapter"><h3 id="conclusion-de-la-partie-3" data-toc="conclusion-de-la-partie-3">Conclusion de la Partie 3</h3><p id="-f7lyy6_259">L'Infrastructure est la couche qui rend votre application &quot;r&eacute;elle&quot;. En s&eacute;parant soigneusement l'impl&eacute;mentation technique (SQL, SMTP, Docker) des interfaces, vous garantissez que votre application est interchangeable. Demain, si vous passez de PostgreSQL &agrave; MongoDB, seule cette couche sera impact&eacute;e. Votre m&eacute;tier, lui, restera intact.</p></section></section><section class="chapter"><h2 id="4-la-couche-api-le-point-d-entr-e" data-toc="4-la-couche-api-le-point-d-entr-e">4. La Couche API : Le Point d'Entr&eacute;e</h2><p id="-f7lyy6_260">La couche <span class="control" id="-f7lyy6_269">API (ou Pr&eacute;sentation)</span> est la fa&ccedil;ade de votre b&acirc;timent. Imaginez la r&eacute;ception d'un grand h&ocirc;tel : c'est l' unique point de contact pour les clients. Le r&eacute;ceptionniste ne fait pas le m&eacute;nage et ne cuisine pas les repas ; il prend les commandes, v&eacute;rifie l'identit&eacute; des clients et transmet les demandes aux bons services (la couche Application).</p><p id="-f7lyy6_261">L'utilit&eacute; de cette couche est de g&eacute;rer la communication avec le monde ext&eacute;rieur (le Web). Elle s'occupe du protocole HTTP, de la s&eacute;curit&eacute; des acc&egrave;s et de la mise en forme des r&eacute;ponses pour que l'utilisateur (ou une application mobile) comprenne ce qui s'est pass&eacute;.</p><p id="-f7lyy6_262">Dans cette section, nous allons voir comment exposer nos cas d'utilisation de mani&egrave;re professionnelle et s&eacute;curis&eacute;e.</p><section class="chapter"><h3 id="notion-4.1" data-toc="notion-4.1">4.1 Points d'entr&eacute;e (Endpoints)</h3><p id="-f7lyy6_270">Imaginez un guichet de banque. Il y a une fente pour d&eacute;poser des ch&egrave;ques et une autre pour retirer de l'argent. Chaque fente a une fonction pr&eacute;cise. Si vous essayez de retirer de l'argent par la fente des ch&egrave;ques, cela ne fonctionnera pas.</p><p id="-f7lyy6_271">En ASP.NET Core, nous utilisons des <span class="control" id="-f7lyy6_275">Contr&ocirc;leurs</span> ou des <span class="control" id="-f7lyy6_276">Minimal APIs</span> pour d&eacute;finir ces &quot;fentes&quot; (les routes). La r&egrave;gle d'or est la simplicit&eacute; : un contr&ocirc;leur ne doit contenir aucune logique m&eacute;tier.</p><style>.theme-dark .plantuml > svg {filter: hue-rotate(180deg) invert(0.9);}div.plantuml {overflow-x: auto;}</style><div class="plantuml"><?xml version="1.0" encoding="us-ascii" standalone="no"?><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" contentStyleType="text/css" height="209px" preserveAspectRatio="none" style="width:487px;height:209px;background:#FFFFFF;" version="1.1" viewBox="0 0 487 209" width="487px" zoomAndPan="magnify"><defs/><g><line style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5.0,5.0;" x1="53" x2="53" y1="36.4883" y2="173.7305"/><line style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5.0,5.0;" x1="228.5" x2="228.5" y1="36.4883" y2="173.7305"/><line style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5.0,5.0;" x1="415.5" x2="415.5" y1="36.4883" y2="173.7305"/><rect fill="#E3E3E3" height="30.4883" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;" width="97" x="5" y="5"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="83" x="12" y="25.5352">Client (Web)</text><rect fill="#E3E3E3" height="30.4883" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;" width="97" x="5" y="172.7305"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="83" x="12" y="193.2656">Client (Web)</text><rect fill="#E3E3E3" height="30.4883" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;" width="84" x="186.5" y="5"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="70" x="193.5" y="25.5352">Controller</text><rect fill="#E3E3E3" height="30.4883" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;" width="84" x="186.5" y="172.7305"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="70" x="193.5" y="193.2656">Controller</text><rect fill="#E3E3E3" height="30.4883" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;" width="132" x="349.5" y="5"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="118" x="356.5" y="25.5352">Application Layer</text><rect fill="#E3E3E3" height="30.4883" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;" width="132" x="349.5" y="172.7305"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="118" x="356.5" y="193.2656">Application Layer</text><polygon fill="#181818" points="216.5,63.7988,226.5,67.7988,216.5,71.7988,220.5,67.7988" style="stroke:#181818;stroke-width:1.0;"/><line style="stroke:#181818;stroke-width:1.0;" x1="53.5" x2="222.5" y1="67.7988" y2="67.7988"/><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="151" x="60.5" y="63.0566">POST /api/books (JSON)</text><polygon fill="#181818" points="403.5,93.1094,413.5,97.1094,403.5,101.1094,407.5,97.1094" style="stroke:#181818;stroke-width:1.0;"/><line style="stroke:#181818;stroke-width:1.0;" x1="228.5" x2="409.5" y1="97.1094" y2="97.1094"/><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="163" x="235.5" y="92.3672">Call RegisterBookUseCase</text><polygon fill="#181818" points="239.5,122.4199,229.5,126.4199,239.5,130.4199,235.5,126.4199" style="stroke:#181818;stroke-width:1.0;"/><line style="stroke:#181818;stroke-width:1.0;" x1="233.5" x2="414.5" y1="126.4199" y2="126.4199"/><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="84" x="245.5" y="121.6777">Return Result</text><polygon fill="#181818" points="64.5,151.7305,54.5,155.7305,64.5,159.7305,60.5,155.7305" style="stroke:#181818;stroke-width:1.0;"/><line style="stroke:#181818;stroke-width:1.0;" x1="58.5" x2="227.5" y1="155.7305" y2="155.7305"/><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="148" x="70.5" y="150.9883">201 Created + Location</text><!--SRC=[NOxB2i8m44Nt-Oh1LKN4nzA5KBDIYXOVk9xMGODf9YJJXNzlMh6WgmjpphrCV1hdCM033Jkk7u4R0WajgNGLKnkFJc2ahQ6KsPMgyGWmWlxZx2ImjHHwcfVRNvvxRqsDOjX1WQz1AvNIC5rt1LX1UJYTOORUp2hcPuHiTphinwg3lLCcHwErSAIxYK9XaxHB98sHL8U7fID96roAs5hv3kW4blC5w40eT8C95FpvwGq0]--></g></svg></div><div class="code-block" data-lang="csharp">
+[ApiController]
+[Route(&quot;api/[controller]&quot;)]
+public class BooksController : ControllerBase
+{
+    private readonly CreateBookHandler _handler;
+
+    public BooksController(CreateBookHandler handler)
+    {
+        _handler = handler;
+    }
+
+    [HttpPost]
+    public async Task&lt;IActionResult&gt; Create(CreateBookRequest request)
+    {
+        // On délègue tout le travail à la couche Application
+        var bookId = await _handler.HandleAsync(request);
+
+        // On retourne un code HTTP 201 (Créé)
+        return CreatedAtAction(nameof(Get), new { id = bookId }, null);
+    }
+
+}
+</div><aside class="prompt" data-type="tip" data-title="" id="-f7lyy6_274"><p>Privil&eacute;giez les codes de retour HTTP explicites : 200 (OK), 201 (Created), 400 (Bad Request), 404 (Not Found).</p></aside></section><section class="chapter"><h3 id="notion-4.2" data-toc="notion-4.2">4.2 Middlewares et Gestion des Erreurs</h3><p id="-f7lyy6_277">Imaginez un filet de s&eacute;curit&eacute; sous un trap&eacute;ziste. Si le trap&eacute;ziste tombe (une erreur survient), le filet le rattrape pour &eacute;viter une catastrophe. Le public (l'utilisateur) voit que quelque chose s'est pass&eacute;, mais le spectacle ne s'arr&ecirc;te pas dans le chaos.</p><p id="-f7lyy6_278">Un <span class="control" id="-f7lyy6_280">Middleware</span> est un composant qui intercepte toutes les requ&ecirc;tes. Nous l'utilisons pour attraper les exceptions n' importe o&ugrave; dans notre code et les transformer en r&eacute;ponses JSON propres.</p><div class="code-block" data-lang="csharp">
+public class ExceptionHandlingMiddleware
+{
+    private readonly RequestDelegate _next;
+
+    public ExceptionHandlingMiddleware(RequestDelegate next)
+    {
+        _next = next;
+    }
+
+    public async Task InvokeAsync(HttpContext context)
+    {
+        try
+        {
+            await _next(context);
+        }
+        catch (DomainException ex)
+        {
+            // Erreur métier = 400 Bad Request
+            context.Response.StatusCode = 400;
+            await context.Response.WriteAsJsonAsync(new { error = ex.Message });
+        }
+        catch (Exception)
+        {
+            // Erreur technique inconnue = 500 Internal Server Error
+            context.Response.StatusCode = 500;
+            await context.Response.WriteAsJsonAsync(new { error = &quot;Erreur interne&quot; });
+        }
+    }
+
+}
+</div></section><section class="chapter"><h3 id="notion-4.3" data-toc="notion-4.3">4.3 Injection de D&eacute;pendances (DI)</h3><p id="-f7lyy6_281">Imaginez un standardiste qui connecte des fiches de t&eacute;l&eacute;phone. Quand une personne demande &quot;le service comptabilit&eacute;&quot;, le standardiste sait exactement quelle fiche brancher sur quelle prise.</p><p id="-f7lyy6_282">L' <span class="control" id="-f7lyy6_285">Injection de D&eacute;pendances</span> est le m&eacute;canisme qui permet de lier nos interfaces (ex: <code class="code" id="-f7lyy6_286">IBookRepository</code>) &agrave; leurs impl&eacute;mentations concr&egrave;tes (ex: <code class="code" id="-f7lyy6_287">SqlBookRepository</code>). Tout cela se configure dans la classe <code class="code" id="-f7lyy6_288">Program.cs</code>.</p><div class="code-block" data-lang="csharp">
+// Dans Program.cs
+var builder = WebApplication.CreateBuilder(args);
+
+// On enregistre les services par couche
+builder.Services.AddScoped&lt;IBookRepository, SqlBookRepository&gt;();
+builder.Services.AddScoped&lt;CreateBookHandler&gt;();
+builder.Services.AddDbContext&lt;ApplicationDbContext&gt;(options =&gt;
+options.UseNpgsql(builder.Configuration.GetConnectionString(&quot;Default&quot;)));
+
+var app = builder.Build();
+</div><aside class="prompt" data-type="tip" data-title="" id="-f7lyy6_284"><p id="-f7lyy6_289"><span class="control" id="-f7lyy6_292">Exercice 4 :</span> Expliquez la diff&eacute;rence entre <code class="code" id="-f7lyy6_293">AddScoped</code> et <code class="code" id="-f7lyy6_294">AddSingleton</code>.</p><p id="-f7lyy6_290"><span class="control" id="-f7lyy6_295">Correction exercice 4</span></p><p id="-f7lyy6_291"><code class="code" id="-f7lyy6_296">AddScoped</code> cr&eacute;e une nouvelle instance de l'objet pour chaque requ&ecirc;te HTTP. C'est l'id&eacute;al pour les Repositories et les DbContext. <code class="code" id="-f7lyy6_297">AddSingleton</code> cr&eacute;e une seule et unique instance pour toute la dur&eacute;e de vie de l'application (utile pour des caches ou des configurations).</p></aside></section><section class="chapter"><h3 id="notion-4.4" data-toc="notion-4.4">4.4 Configuration et Swagger</h3><p id="-f7lyy6_298">Imaginez le mode d'emploi d'un appareil &eacute;lectronique. Il vous liste toutes les prises disponibles et ce qu'elles font.</p><p id="-f7lyy6_299"><span class="control" id="-f7lyy6_302">Swagger (OpenAPI)</span> g&eacute;n&egrave;re automatiquement cette documentation pour votre API. Cela permet aux autres d&eacute;veloppeurs ( ceux qui font le Front-end par exemple) de tester vos endpoints sans lire votre code.</p><div class="code-block" data-lang="csharp">
+// Activation de la documentation automatique
+if (app.Environment.IsDevelopment())
+{
+    app.UseSwagger();
+    app.UseSwaggerUI();
+}
+</div></section><section class="chapter"><h3 id="exercice-partie-4" data-toc="exercice-partie-4">Exercice ambitieux : Finalisation de l'API</h3><p id="-f7lyy6_303"><span class="control" id="-f7lyy6_306">&Eacute;nonc&eacute; :</span> Vous allez cr&eacute;er le point d'entr&eacute;e pour emprunter un livre.</p><ol class="list _decimal" id="-f7lyy6_304" type="1"><li class="list__item" id="-f7lyy6_307"><p id="-f7lyy6_311">Cr&eacute;ez un contr&ocirc;leur <code class="code" id="-f7lyy6_312">LendingController</code>.</p></li><li class="list__item" id="-f7lyy6_308"><p id="-f7lyy6_313">Ajoutez une m&eacute;thode <code class="code" id="-f7lyy6_314">Borrow</code> qui prend un <code class="code" id="-f7lyy6_315">Guid bookId</code> en param&egrave;tre d'URL.</p></li><li class="list__item" id="-f7lyy6_309"><p id="-f7lyy6_316">Injectez le cas d'utilisation <code class="code" id="-f7lyy6_317">BorrowBookUseCase</code> (cr&eacute;&eacute; en Partie 2).</p></li><li class="list__item" id="-f7lyy6_310"><p id="-f7lyy6_318">G&eacute;rez le retour : si tout va bien, retournez un <code class="code" id="-f7lyy6_319">204 No Content</code>. Si le livre est d&eacute;j&agrave; emprunt&eacute; (Exception de domaine), laissez le middleware g&eacute;rer l'erreur.</p></li></ol><section class="chapter"><div class="collapse"><div class="collapse__title"><h4 id="correction-de-l-exercice" data-toc="correction-de-l-exercice"><span class="control" id="-f7lyy6_322">Correction de l'exercice</span></h4></div><div class="collapse__content"><div class="code-block" data-lang="csharp">
+[ApiController]
+[Route(&quot;api/lending&quot;)]
+public class LendingController : ControllerBase
+{
+    private readonly BorrowBookUseCase _useCase;
+
+    public LendingController(BorrowBookUseCase useCase)
+    {
+        _useCase = useCase;
+    }
+
+    [HttpPost(&quot;borrow/{bookId:guid}&quot;)]
+    public async Task&lt;IActionResult&gt; Borrow(Guid bookId)
+    {
+        // L'appel au Use Case peut lever une exception
+        // Le middleware s'occupera de la transformer en 400
+        await _useCase.ExecuteAsync(bookId);
+
+        // Succès sans donnée de retour particulière
+        return NoContent();
+    }
+
+}
+</div></div></div></section></section><section class="chapter"><h3 id="conclusion-de-la-partie-4" data-toc="conclusion-de-la-partie-4">Conclusion de la Partie 4</h3><p id="-f7lyy6_323">La couche API est l'ambassadeur de votre application. En la gardant minimaliste et en d&eacute;l&eacute;guant tout le travail intelligent aux couches internes, vous vous assurez que votre interface est interchangeable. Si demain vous d&eacute;cidez de remplacer votre API Web par une file de messages (RabbitMQ), votre logique m&eacute;tier (Domaine + Application) ne changera pas d'une virgule. C'est l&agrave; toute la puissance de la Clean Architecture.</p></section></section><section class="chapter"><h2 id="tp-final-syst-me-de-gestion-de-stock-warehouse-service" data-toc="tp-final-syst-me-de-gestion-de-stock-warehouse-service">TP Final : Syst&egrave;me de Gestion de Stock (Warehouse Service)</h2><p id="-f7lyy6_324">Bienvenue dans ce TP final ! Vous allez mettre en pratique l'int&eacute;gralit&eacute; des concepts de la Clean Architecture en construisant un microservice de gestion de stock pour un entrep&ocirc;t.</p><p id="-f7lyy6_325">Ce TP est divis&eacute; en 4 &eacute;tapes progressives. Chaque &eacute;tape doit &ecirc;tre valid&eacute;e avant de passer &agrave; la suivante.</p><section class="chapter"><h3 id="nonc-du-tp" data-toc="nonc-du-tp">&Eacute;nonc&eacute; du TP</h3><p id="-f7lyy6_328">L'objectif est de cr&eacute;er un service capable de :</p><ol class="list _decimal" id="-f7lyy6_329" type="1"><li class="list__item" id="-f7lyy6_335"><p id="-f7lyy6_339">Enregistrer des produits avec un niveau de stock initial.</p></li><li class="list__item" id="-f7lyy6_336"><p id="-f7lyy6_340">Diminuer le stock lors d'une sortie de marchandise.</p></li><li class="list__item" id="-f7lyy6_337"><p id="-f7lyy6_341">Garantir qu'un produit ne tombe jamais en stock n&eacute;gatif.</p></li><li class="list__item" id="-f7lyy6_338"><p id="-f7lyy6_342">Persister les donn&eacute;es dans une base PostgreSQL s'ex&eacute;cutant dans Docker.</p></li></ol><section class="chapter"><h4 id="tape-1-le-c-ur-du-m-tier-domaine" data-toc="tape-1-le-c-ur-du-m-tier-domaine">&Eacute;tape 1 : Le C&oelig;ur du M&eacute;tier (Domaine)</h4><p id="-f7lyy6_343">Dans cette &eacute;tape, vous devez d&eacute;finir les r&egrave;gles fondamentales de votre application sans vous soucier de la base de donn&eacute;es.</p><p id="-f7lyy6_344"><span class="control" id="-f7lyy6_346">T&acirc;ches :</span></p><ul class="list _bullet" id="-f7lyy6_345"><li class="list__item" id="-f7lyy6_347"><p id="-f7lyy6_351">Cr&eacute;ez une classe de base <code class="code" id="-f7lyy6_352">Entity</code>.</p></li><li class="list__item" id="-f7lyy6_348"><p id="-f7lyy6_353">Cr&eacute;ez un Value Object <code class="code" id="-f7lyy6_354">SKU</code> (Stock Keeping Unit) qui repr&eacute;sente l'identifiant commercial (ex: &quot;PROD-123&quot;). Il doit &ecirc;tre non vide.</p></li><li class="list__item" id="-f7lyy6_349"><p id="-f7lyy6_355">Cr&eacute;ez l'entit&eacute; <code class="code" id="-f7lyy6_356">Product</code> avec un <code class="code" id="-f7lyy6_357">SKU</code>, un nom et une quantit&eacute;.</p></li><li class="list__item" id="-f7lyy6_350"><p id="-f7lyy6_358">Ajoutez une m&eacute;thode <code class="code" id="-f7lyy6_359">AdjustStock(int amount)</code> dans <code class="code" id="-f7lyy6_360">Product</code>. Si le r&eacute;sultat est inf&eacute;rieur &agrave; z&eacute;ro, levez une <code class="code" id="-f7lyy6_361">DomainException</code>.</p></li></ul></section><section class="chapter"><h4 id="tape-2-les-commandes-application" data-toc="tape-2-les-commandes-application">&Eacute;tape 2 : Les Commandes (Application)</h4><p id="-f7lyy6_362">Il s'agit maintenant d'orchestrer les mouvements de produits.</p><p id="-f7lyy6_363"><span class="control" id="-f7lyy6_365">T&acirc;ches :</span></p><ul class="list _bullet" id="-f7lyy6_364"><li class="list__item" id="-f7lyy6_366"><p id="-f7lyy6_369">Cr&eacute;ez un DTO <code class="code" id="-f7lyy6_370">CreateProductRequest</code>.</p></li><li class="list__item" id="-f7lyy6_367"><p id="-f7lyy6_371">Cr&eacute;ez un validateur FluentValidation pour v&eacute;rifier que le SKU respecte un format (ex: commence par &quot;PRD-&quot;).</p></li><li class="list__item" id="-f7lyy6_368"><p id="-f7lyy6_372">Impl&eacute;mentez le cas d'utilisation <code class="code" id="-f7lyy6_373">RegisterProductHandler</code> qui utilise une interface <code class="code" id="-f7lyy6_374">IProductRepository</code>.</p></li></ul></section><section class="chapter"><h4 id="tape-3-la-persistance-infrastructure" data-toc="tape-3-la-persistance-infrastructure">&Eacute;tape 3 : La Persistance (Infrastructure)</h4><p id="-f7lyy6_375">C'est ici que nous rendons le syst&egrave;me r&eacute;el.</p><p id="-f7lyy6_376"><span class="control" id="-f7lyy6_378">T&acirc;ches :</span></p><ul class="list _bullet" id="-f7lyy6_377"><li class="list__item" id="-f7lyy6_379"><p id="-f7lyy6_382">Configurez le <code class="code" id="-f7lyy6_383">DbContext</code> pour PostgreSQL.</p></li><li class="list__item" id="-f7lyy6_380"><p id="-f7lyy6_384">Impl&eacute;mentez <code class="code" id="-f7lyy6_385">SqlProductRepository</code>.</p></li><li class="list__item" id="-f7lyy6_381"><p id="-f7lyy6_386">Cr&eacute;ez un fichier <code class="code" id="-f7lyy6_387">docker-compose.yml</code> pour lancer PostgreSQL.</p></li></ul></section><section class="chapter"><h4 id="tape-4-l-exposition-api" data-toc="tape-4-l-exposition-api">&Eacute;tape 4 : L'Exposition (API)</h4><p id="-f7lyy6_388">Derni&egrave;re &eacute;tape : permettre au monde ext&eacute;rieur d'utiliser votre service.</p><p id="-f7lyy6_389"><span class="control" id="-f7lyy6_392">T&acirc;ches :</span></p><ul class="list _bullet" id="-f7lyy6_390"><li class="list__item" id="-f7lyy6_393"><p id="-f7lyy6_396">Cr&eacute;ez un <code class="code" id="-f7lyy6_397">ProductsController</code>.</p></li><li class="list__item" id="-f7lyy6_394"><p id="-f7lyy6_398">Configurez l'injection de d&eacute;pendances dans <code class="code" id="-f7lyy6_399">Program.cs</code>.</p></li><li class="list__item" id="-f7lyy6_395"><p id="-f7lyy6_400">Ajoutez un middleware pour transformer vos exceptions de domaine en erreurs HTTP 400.</p></li></ul></section></section><section class="chapter"><div class="collapse"><div class="collapse__title"><h3 id="correction-du-tp-final" data-toc="correction-du-tp-final">Correction du TP Final</h3></div><div class="collapse__content"><section class="chapter"><h4 id="1-couche-domaine" data-toc="1-couche-domaine">1. Couche Domaine</h4><style>.theme-dark .plantuml > svg {filter: hue-rotate(180deg) invert(0.9);}div.plantuml {overflow-x: auto;}</style><div class="plantuml"><?xml version="1.0" encoding="us-ascii" standalone="no"?><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" contentStyleType="text/css" height="269px" preserveAspectRatio="none" style="width:149px;height:269px;background:#FFFFFF;" version="1.1" viewBox="0 0 149 269" width="149px" zoomAndPan="magnify"><defs/><g><!--class Product--><g id="elem_Product"><rect codeLine="3" fill="#F1F1F1" height="122.5742" id="Product" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;" width="135" x="7" y="7"/><ellipse cx="44.5" cy="27.3105" fill="#C2C2C2" rx="11" ry="11" style="stroke:#181818;stroke-width:1.0;"/><path d="M47.4731,32.9536 Q46.8921,33.2524 46.2529,33.4019 Q45.6138,33.5513 44.9082,33.5513 Q42.4014,33.5513 41.0815,31.8994 Q39.7617,30.2476 39.7617,27.1265 Q39.7617,23.9971 41.0815,22.3452 Q42.4014,20.6934 44.9082,20.6934 Q45.6138,20.6934 46.2612,20.8428 Q46.9087,20.9922 47.4731,21.291 L47.4731,24.0137 Q46.8423,23.4326 46.2488,23.1628 Q45.6553,22.8931 45.0244,22.8931 Q43.6797,22.8931 42.9949,23.9597 Q42.3101,25.0264 42.3101,27.1265 Q42.3101,29.2183 42.9949,30.2849 Q43.6797,31.3516 45.0244,31.3516 Q45.6553,31.3516 46.2488,31.0818 Q46.8423,30.812 47.4731,30.231 Z " fill="#000000"/><text fill="#000000" font-family="sans-serif" font-size="12" font-style="italic" lengthAdjust="spacing" textLength="43" x="68.5" y="23.6016">&#171;Entity&#187;</text><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="53" x="63.5" y="39.668">Product</text><line style="stroke:#181818;stroke-width:0.5;" x1="8" x2="141" y1="47.6211" y2="47.6211"/><ellipse cx="18" cy="61.3652" fill="none" rx="3" ry="3" style="stroke:#545454;stroke-width:1.0;"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="54" x="27" y="65.1563">Sku Sku</text><ellipse cx="18" cy="77.8535" fill="none" rx="3" ry="3" style="stroke:#545454;stroke-width:1.0;"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="83" x="27" y="81.6445">string Name</text><ellipse cx="18" cy="94.3418" fill="none" rx="3" ry="3" style="stroke:#545454;stroke-width:1.0;"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="80" x="27" y="98.1328">int Quantity</text><line style="stroke:#181818;stroke-width:0.5;" x1="8" x2="141" y1="105.0859" y2="105.0859"/><ellipse cx="18" cy="118.8301" fill="#A6A6A6" rx="3" ry="3" style="stroke:#545454;stroke-width:1.0;"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="109" x="27" y="122.6211">AdjustStock(int)</text></g><!--class Sku--><g id="elem_Sku"><rect codeLine="9" fill="#F1F1F1" height="73.1094" id="Sku" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;" width="110" x="19.5" y="189.57"/><ellipse cx="34.5" cy="209.8805" fill="#C2C2C2" rx="11" ry="11" style="stroke:#181818;stroke-width:1.0;"/><path d="M37.4731,215.5236 Q36.8921,215.8224 36.2529,215.9719 Q35.6138,216.1213 34.9082,216.1213 Q32.4014,216.1213 31.0815,214.4694 Q29.7617,212.8176 29.7617,209.6965 Q29.7617,206.5671 31.0815,204.9152 Q32.4014,203.2634 34.9082,203.2634 Q35.6138,203.2634 36.2612,203.4128 Q36.9087,203.5622 37.4731,203.861 L37.4731,206.5837 Q36.8423,206.0026 36.2488,205.7328 Q35.6553,205.4631 35.0244,205.4631 Q33.6797,205.4631 32.9949,206.5297 Q32.3101,207.5964 32.3101,209.6965 Q32.3101,211.7883 32.9949,212.8549 Q33.6797,213.9216 35.0244,213.9216 Q35.6553,213.9216 36.2488,213.6518 Q36.8423,213.382 37.4731,212.801 Z " fill="#000000"/><text fill="#000000" font-family="sans-serif" font-size="12" font-style="italic" lengthAdjust="spacing" textLength="82" x="46.5" y="206.1716">&#171;ValueObject&#187;</text><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="25" x="75" y="222.238">Sku</text><line style="stroke:#181818;stroke-width:0.5;" x1="20.5" x2="128.5" y1="230.1911" y2="230.1911"/><ellipse cx="30.5" cy="243.9352" fill="none" rx="3" ry="3" style="stroke:#545454;stroke-width:1.0;"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="82" x="39.5" y="247.7263">string Value</text><line style="stroke:#181818;stroke-width:0.5;" x1="20.5" x2="128.5" y1="254.6794" y2="254.6794"/></g><!--reverse link Product to Sku--><g id="link_Product_Sku"><path codeLine="12" d="M74.5,141.98 C74.5,161.98 74.5,171.57 74.5,189.12 " fill="none" id="Product-backto-Sku" style="stroke:#181818;stroke-width:1.0;"/><polygon fill="#181818" points="74.5,129.98,70.5,135.98,74.5,141.98,78.5,135.98,74.5,129.98" style="stroke:#181818;stroke-width:1.0;"/></g><!--SRC=[JOwz2iCm38HtFuN6_f0tC84ENVj3eBlgcDPnR0TB6ahfkzSEBbIWGNTyToBlue8P0uGKatdc52nm5glCZ4HmoMaKmw3rCRBZLz_3Mq6PFGnUwhQBEBluW1C6snGN6Qw2AzQampW9yS39-4snj-hJQcgMrZUSnPxlapNyrzEILxC0luzsNLUnBm00]--></g></svg></div><div class="code-block" data-lang="csharp">
+public record Sku
+{
+    public string Value { get; init; }
+    public Sku(string value)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+            throw new DomainException(&quot;SKU invalide&quot;);
+        Value = value;
+    }
+}
+
+public class Product : Entity
+{
+public Sku Sku { get; private set; }
+public string Name { get; private set; }
+public int Quantity { get; private set; }
+
+    public Product(Guid id, Sku sku, string name, int quantity) : base(id)
+    {
+        Sku = sku;
+        Name = name;
+        Quantity = quantity &lt; 0 ? 0 : quantity;
+    }
+
+    public void AdjustStock(int amount)
+    {
+        if (Quantity + amount &lt; 0)
+            throw new DomainException(&quot;Stock insuffisant&quot;);
+        Quantity += amount;
+    }
+}
+</div></section><section class="chapter"><h4 id="2-couche-application" data-toc="2-couche-application">2. Couche Application</h4><div class="code-block" data-lang="csharp">
+public record CreateProductRequest(string Sku, string Name, int InitialStock);
+
+public class RegisterProductHandler
+{
+private readonly IProductRepository _repository;
+
+    public RegisterProductHandler(IProductRepository repository)
+    {
+        _repository = repository;
+    }
+
+    public async Task HandleAsync(CreateProductRequest request)
+    {
+        var sku = new Sku(request.Sku);
+        var product = new Product(
+            Guid.NewGuid(), 
+            sku, 
+            request.Name, 
+            request.InitialStock
+        );
+
+        await _repository.SaveAsync(product);
+    }
+}
+</div></section><section class="chapter"><h4 id="3-couche-infrastructure" data-toc="3-couche-infrastructure">3. Couche Infrastructure</h4><div class="tabs" id="-f7lyy6_408" data-anchors="[-f7lyy6_409,-f7lyy6_410]"><div class="tabs__content" data-gtm="tab" id="-f7lyy6_409" data-title="Docker Compose"><div class="code-block" data-lang="yaml" data-title="yaml">
+services:
+  postgres:
+    image: postgres:15
+    environment:
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: warehouse
+    ports:
+      - &quot;5432:5432&quot;
+</div></div><div class="tabs__content" data-gtm="tab" id="-f7lyy6_410" data-title="SQL Schema"><div class="code-block" data-lang="sql" data-title="SQL">
+CREATE TABLE products
+(
+    id       UUID PRIMARY KEY,
+    sku      VARCHAR(20) UNIQUE NOT NULL,
+    name     VARCHAR(200)       NOT NULL,
+    quantity INTEGER            NOT NULL DEFAULT 0
+);
+</div></div></div></section><section class="chapter"><h4 id="4-couche-api-program-cs" data-toc="4-couche-api-program-cs">4. Couche API (Program.cs)</h4><div class="code-block" data-lang="csharp">
+var builder = WebApplication.CreateBuilder(args);
+
+// Injection des dépendances
+builder.Services.AddDbContext&lt;WarehouseDbContext&gt;(opt =&gt;
+opt.UseNpgsql(builder.Configuration.GetConnectionString(&quot;Db&quot;)));
+
+builder.Services.AddScoped&lt;IProductRepository, SqlProductRepository&gt;();
+builder.Services.AddScoped&lt;RegisterProductHandler&gt;();
+
+var app = builder.Build();
+
+app.MapPost(&quot;/products&quot;, async (
+CreateProductRequest req,
+RegisterProductHandler handler) =&gt;
+{
+await handler.HandleAsync(req);
+return Results.Created($&quot;/products/{req.Sku}&quot;, req);
+});
+
+app.Run();
+</div></section></div></div></section></section><section class="chapter"><h2 id="conclusion-et-bilan-du-module-clean-architecture" data-toc="conclusion-et-bilan-du-module-clean-architecture">Conclusion et bilan du module Clean Architecture</h2><p id="-f7lyy6_414">F&eacute;licitations pour avoir parcouru ce module intensif sur la Clean Architecture ! Vous disposez d&eacute;sormais des fondations n&eacute;cessaires pour construire des applications .NET de qualit&eacute; professionnelle, capables de r&eacute;sister &agrave; l'&eacute;preuve du temps et de l'&eacute;volution des technologies.</p><p id="-f7lyy6_415">Le voyage ne s'arr&ecirc;te pas ici. L'adoption de la Clean Architecture demande de la discipline et une pratique r&eacute;guli&egrave;re. Au d&eacute;but, vous aurez peut-&ecirc;tre l'impression d'&eacute;crire plus de code pour des fonctionnalit&eacute;s simples, mais vous r&eacute;aliserez rapidement que ce temps investi est largement rentabilis&eacute; d&egrave;s que votre projet commence &agrave; grandir ou que vous devez effectuer des tests automatis&eacute;s.</p><p id="-f7lyy6_416">Souvenez-vous des trois piliers que nous avons b&acirc;tis :</p><ol class="list _decimal" id="-f7lyy6_417" type="1"><li class="list__item" id="-f7lyy6_422"><p id="-f7lyy6_425"><span class="control" id="-f7lyy6_426">L'ind&eacute;pendance</span>: Votre m&eacute;tier est le roi, la technologie n'est qu'un serviteur.</p></li><li class="list__item" id="-f7lyy6_423"><p id="-f7lyy6_427"><span class="control" id="-f7lyy6_428">La clart&eacute;</span>: Chaque fichier a une place et une responsabilit&eacute; unique.</p></li><li class="list__item" id="-f7lyy6_424"><p id="-f7lyy6_429"><span class="control" id="-f7lyy6_430">La robustesse</span>: En isolant les effets de bord dans l'Infrastructure, vous rendez votre c&oelig;ur m&eacute;tier invuln&eacute;rable aux erreurs techniques.</p></li></ol><p id="-f7lyy6_418">Continuez &agrave; exp&eacute;rimenter, &agrave; refactoriser vos anciens projets et &agrave; appliquer ces principes. C'est ainsi que vous passerez de simple codeur &agrave; v&eacute;ritable concepteur logiciel.</p><section class="chapter"><h3 id="auto-valuation" data-toc="auto-valuation">Auto-&eacute;valuation</h3><p id="-f7lyy6_431">Ce questionnaire vous permet de v&eacute;rifier votre compr&eacute;hension des concepts abord&eacute;s. Prenez le temps de r&eacute;pondre honn&ecirc;tement avant de consulter les corrections.</p><section class="chapter"><h4 id="questions-choix-multiples-qcm" data-toc="questions-choix-multiples-qcm">Questions &agrave; choix multiples (QCM)</h4><p id="-f7lyy6_434"><span class="control" id="-f7lyy6_444">Question 1 : Dans quelle couche d&eacute;finit-on l'interface <code class="code" id="-f7lyy6_445">IUserRepository</code>?</span></p><ul class="list _bullet" id="-f7lyy6_435"><li class="list__item" id="-f7lyy6_446"><p id="-f7lyy6_450">A) La couche Infrastructure</p></li><li class="list__item" id="-f7lyy6_447"><p id="-f7lyy6_451">B) La couche API</p></li><li class="list__item" id="-f7lyy6_448"><p id="-f7lyy6_452">C) La couche Domaine</p></li><li class="list__item" id="-f7lyy6_449"><p id="-f7lyy6_453">D) La couche Application</p></li></ul><p id="-f7lyy6_436"><span class="control" id="-f7lyy6_454">Question 2 : Quelle est la caract&eacute;ristique principale d'un Value Object ?</span></p><ul class="list _bullet" id="-f7lyy6_437"><li class="list__item" id="-f7lyy6_455"><p id="-f7lyy6_459">A) Il poss&egrave;de un identifiant unique (Guid)</p></li><li class="list__item" id="-f7lyy6_456"><p id="-f7lyy6_460">B) Il est immuable et d&eacute;fini par ses attributs</p></li><li class="list__item" id="-f7lyy6_457"><p id="-f7lyy6_461">C) Il peut &ecirc;tre modifi&eacute; directement via des setters publics</p></li><li class="list__item" id="-f7lyy6_458"><p id="-f7lyy6_462">D) Il contient uniquement des m&eacute;thodes techniques</p></li></ul><p id="-f7lyy6_438"><span class="control" id="-f7lyy6_463">Question 3 : Dans quel sens les d&eacute;pendances doivent-elles pointer ?</span></p><ul class="list _bullet" id="-f7lyy6_439"><li class="list__item" id="-f7lyy6_464"><p id="-f7lyy6_468">A) De l'ext&eacute;rieur (Infrastructure/API) vers l'int&eacute;rieur (Domaine)</p></li><li class="list__item" id="-f7lyy6_465"><p id="-f7lyy6_469">B) Du Domaine vers l'Application</p></li><li class="list__item" id="-f7lyy6_466"><p id="-f7lyy6_470">C) De l'Infrastructure vers l'API</p></li><li class="list__item" id="-f7lyy6_467"><p id="-f7lyy6_471">D) Toutes les couches d&eacute;pendent de l'Infrastructure</p></li></ul><p id="-f7lyy6_440"><span class="control" id="-f7lyy6_472">Question 4 : Quel est le r&ocirc;le principal de la couche Application ?</span></p><ul class="list _bullet" id="-f7lyy6_441"><li class="list__item" id="-f7lyy6_473"><p id="-f7lyy6_477">A) G&eacute;rer les connexions &agrave; la base de donn&eacute;es SQL</p></li><li class="list__item" id="-f7lyy6_474"><p id="-f7lyy6_478">B) Mapper les routes HTTP vers les contr&ocirc;leurs</p></li><li class="list__item" id="-f7lyy6_475"><p id="-f7lyy6_479">C) D&eacute;finir les r&egrave;gles de validation de la base de donn&eacute;es</p></li><li class="list__item" id="-f7lyy6_476"><p id="-f7lyy6_480">D) Orchestrer les cas d'utilisation et les entit&eacute;s du domaine</p></li></ul><p id="-f7lyy6_442"><span class="control" id="-f7lyy6_481">Question 5 : O&ugrave; se trouve l'impl&eacute;mentation concr&egrave;te de l'envoi de mails (SMTP) ?</span></p><ul class="list _bullet" id="-f7lyy6_443"><li class="list__item" id="-f7lyy6_482"><p id="-f7lyy6_486">A) Dans le Domaine</p></li><li class="list__item" id="-f7lyy6_483"><p id="-f7lyy6_487">B) Dans l'Infrastructure</p></li><li class="list__item" id="-f7lyy6_484"><p id="-f7lyy6_488">C) Dans l'Application</p></li><li class="list__item" id="-f7lyy6_485"><p id="-f7lyy6_489">D) Dans les contr&ocirc;leurs API</p></li></ul></section><section class="chapter"><h4 id="questions-ouvertes" data-toc="questions-ouvertes">Questions ouvertes</h4><p id="-f7lyy6_490"><span class="control" id="-f7lyy6_494">Question 6 :</span> Expliquez l'int&eacute;r&ecirc;t majeur de s&eacute;parer la logique m&eacute;tier (Domaine) de la persistance des donn&eacute;es (Infrastructure).</p><p id="-f7lyy6_491"><span class="control" id="-f7lyy6_495">Question 7 :</span> Comment diff&eacute;rencie-t-on une Entit&eacute; d'un Value Object lors de la mod&eacute;lisation d'un domaine ?</p><p id="-f7lyy6_492"><span class="control" id="-f7lyy6_496">Question 8 :</span> Pourquoi utilise-t-on des DTOs pour communiquer avec la couche API plut&ocirc;t que d'exposer directement nos Entit&eacute;s de domaine ?</p></section></section><section class="chapter"><div class="collapse"><div class="collapse__title"><h3 id="correction-de-l-auto-valuation" data-toc="correction-de-l-auto-valuation">Correction de l'auto-&eacute;valuation</h3></div><div class="collapse__content"><section class="chapter"><h4 id="r-ponses-aux-qcm" data-toc="r-ponses-aux-qcm">R&eacute;ponses aux QCM</h4><ol class="list _decimal" id="-f7lyy6_499" type="1"><li class="list__item" id="-f7lyy6_500"><p id="-f7lyy6_505"><span class="control" id="-f7lyy6_506">C</span>: Le Domaine d&eacute;finit le besoin (l'interface), l'Infrastructure y r&eacute;pond (l'impl&eacute;mentation).</p></li><li class="list__item" id="-f7lyy6_501"><p id="-f7lyy6_507"><span class="control" id="-f7lyy6_508">B</span>: Un Value Object n'a pas d'identit&eacute;, il est d&eacute;fini par sa valeur.</p></li><li class="list__item" id="-f7lyy6_502"><p id="-f7lyy6_509"><span class="control" id="-f7lyy6_510">A</span>: C'est le principe d'inversion de d&eacute;pendance. Le c&oelig;ur ne d&eacute;pend de rien.</p></li><li class="list__item" id="-f7lyy6_503"><p id="-f7lyy6_511"><span class="control" id="-f7lyy6_512">D</span>: L'Application contient les &quot;scripts&quot; de vos cas d'utilisation.</p></li><li class="list__item" id="-f7lyy6_504"><p id="-f7lyy6_513"><span class="control" id="-f7lyy6_514">B</span>: Tout ce qui touche &agrave; un syst&egrave;me externe est une pr&eacute;occupation d'infrastructure.</p></li></ol></section><section class="chapter"><h4 id="r-ponses-aux-questions-ouvertes" data-toc="r-ponses-aux-questions-ouvertes">R&eacute;ponses aux questions ouvertes</h4><p id="-f7lyy6_515"><span class="control" id="-f7lyy6_520">Question 6 : Int&eacute;r&ecirc;t de la s&eacute;paration Domaine/Infrastructure</span> La s&eacute;paration permet de prot&eacute;ger les r&egrave;gles m&eacute;tier des changements technologiques. En isolant le m&eacute;tier, vous pouvez tester vos r&egrave;gles sans base de donn&eacute;es, ce qui rend les tests plus rapides et fiables. Cela permet &eacute;galement de changer de technologie (ex: passer de SQL &agrave; NoSQL) sans avoir &agrave; r&eacute;&eacute;crire ou &agrave; risquer de casser la logique fondamentale de l'entreprise.</p><p id="-f7lyy6_516"><span class="control" id="-f7lyy6_521">Question 7 : Entit&eacute; vs Value Object</span> Une Entit&eacute; se d&eacute;finit par son identit&eacute; unique qui persiste dans le temps, m&ecirc;me si ses autres attributs changent (ex: un utilisateur reste le m&ecirc;me utilisateur s'il change de nom). Un Value Object se d&eacute;finit uniquement par la combinaison de ses valeurs. Si une valeur change, c'est un nouvel objet. On utilise une Entit&eacute; pour les objets ayant un cycle de vie et un Value Object pour les attributs descriptifs complexes.</p><div class="code-block" data-lang="csharp">
+// Entity : Identité unique
+public class Member(Guid id) : Entity(id); 
+
+// Value Object : Égalité par les valeurs
+public record Money(decimal Amount, string Currency);
+</div><p id="-f7lyy6_518"><span class="control" id="-f7lyy6_522">Question 8 : Utilit&eacute; des DTOs</span> Les DTOs servent de contrat stable entre le monde ext&eacute;rieur et l'application. Ils permettent de :</p><ol class="list _decimal" id="-f7lyy6_519" type="1"><li class="list__item" id="-f7lyy6_523"><p id="-f7lyy6_527">Ne pas exposer de donn&eacute;es sensibles pr&eacute;sentes dans les entit&eacute;s.</p></li><li class="list__item" id="-f7lyy6_524"><p id="-f7lyy6_528">&Eacute;viter les probl&egrave;mes de s&eacute;rialisation circulaire.</p></li><li class="list__item" id="-f7lyy6_525"><p id="-f7lyy6_529">Faire &eacute;voluer le mod&egrave;le de domaine interne sans casser les applications clientes (mobiles ou web) qui consomment l'API.</p></li><li class="list__item" id="-f7lyy6_526"><p id="-f7lyy6_530">Optimiser la taille des messages en n'envoyant que le strict n&eacute;cessaire.</p></li></ol></section></div></div></section></section><div class="last-modified">02 février 2026</div><div data-feedback-placeholder="true"></div><div class="navigation-links _bottom"><a href="module-02.html" class="navigation-links__prev">Introduction au DDD (Domain-Driven Design)</a><a href="module-04.html" class="navigation-links__next">Architecture CQRS et Pattern Mediator avec MediatR</a></div></article><div id="disqus_thread"></div></div></section></main></div><script src="https://resources.jetbrains.com/writerside/apidoc/6.25.3-b857/app.js"></script></body></html>
